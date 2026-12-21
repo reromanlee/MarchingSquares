@@ -1,11 +1,11 @@
 using System;
-using Reromanlee.MarchingSquares.Common;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Common;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Extraction
+namespace reromanlee.MarchingSquares.Extraction
 {
     /// <summary>
-    /// Zero-allocation 2D Marching Squares filled triangle mesh extractor supporting indexed, flat LowPoly, and layered band outputs.
+    /// Zero-allocation 2D Marching Squares filled triangle mesh extractor supporting indexed, flat LowPoly, jittered, and layered outputs.
     /// </summary>
     public static class MarchingSquaresMesher
     {
@@ -125,17 +125,17 @@ namespace Reromanlee.MarchingSquares.Extraction
             bool interpolate = options.UseLinearInterpolation;
             SaddleDisambiguationMode saddleMode = options.SaddleMode;
             int layerIndex = options.LayerIndex;
+            float vertexJitter = options.VertexJitter;
+            int jitterSeed = options.JitterSeed;
 
+            int fieldSampleWidth = field.SampleWidth;
+            int fieldSampleHeight = field.SampleHeight;
             float invFieldWidth = 1.0f / field.CellWidth;
             float invFieldHeight = 1.0f / field.CellHeight;
 
             for (int localY = 0; localY < regionCellHeight; localY++)
             {
                 int cellY = startCellY + localY;
-                float y0 = originY + cellY * cellSize;
-                float y1 = y0 + cellSize;
-                float v0 = cellY * invFieldHeight;
-                float v1 = (cellY + 1) * invFieldHeight;
 
                 for (int localX = 0; localX < regionCellWidth; localX++)
                 {
@@ -161,10 +161,22 @@ namespace Reromanlee.MarchingSquares.Extraction
                         triangles = MarchingSquaresTables.TriangleTable[configuration];
                     }
 
-                    float x0 = originX + cellX * cellSize;
-                    float x1 = x0 + cellSize;
-                    float u0 = cellX * invFieldWidth;
-                    float u1 = (cellX + 1) * invFieldWidth;
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX, cellY, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float blX, out float blY, out float blU, out float blV);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX + 1, cellY, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float brX, out float brY, out float brU, out float brV);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX + 1, cellY + 1, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float trX, out float trY, out float trU, out float trV);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX, cellY + 1, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float tlX, out float tlY, out float tlU, out float tlV);
 
                     for (int triOffset = 0; triOffset < triangles.Length; triOffset += 3)
                     {
@@ -176,13 +188,16 @@ namespace Reromanlee.MarchingSquares.Extraction
                         {
                             int indexA = ResolveIndexedVertex(
                                 pointA, localX, localY, localSampleWidth, regionCellWidth, horizontalEdgeCount,
-                                x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
+                                blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
                             int indexB = ResolveIndexedVertex(
                                 pointB, localX, localY, localSampleWidth, regionCellWidth, horizontalEdgeCount,
-                                x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
+                                blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
                             int indexC = ResolveIndexedVertex(
                                 pointC, localX, localY, localSampleWidth, regionCellWidth, horizontalEdgeCount,
-                                x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
+                                blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, buffer);
 
                             if (indexA != indexB && indexB != indexC && indexC != indexA)
                             {
@@ -192,9 +207,26 @@ namespace Reromanlee.MarchingSquares.Extraction
                         else
                         {
                             int facetId = facetCounter++;
-                            MarchingSquaresVertex2D vertexA = BuildVertex(pointA, x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
-                            MarchingSquaresVertex2D vertexB = BuildVertex(pointB, x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
-                            MarchingSquaresVertex2D vertexC = BuildVertex(pointC, x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
+                            MarchingSquaresVertex2D rawA = BuildVertex(
+                                pointA, blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
+                            MarchingSquaresVertex2D rawB = BuildVertex(
+                                pointB, blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
+                            MarchingSquaresVertex2D rawC = BuildVertex(
+                                pointC, blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId);
+
+                            // Assign triangle centroid UV to all 3 vertices for crisp uniform flat-shaded LowPoly facets.
+                            float centroidU = (rawA.NormalizedU + rawB.NormalizedU + rawC.NormalizedU) * (1.0f / 3.0f);
+                            float centroidV = (rawA.NormalizedV + rawB.NormalizedV + rawC.NormalizedV) * (1.0f / 3.0f);
+
+                            MarchingSquaresVertex2D vertexA = new MarchingSquaresVertex2D(
+                                rawA.PositionX, rawA.PositionY, rawA.PositionZ, centroidU, centroidV, layerIndex, facetId);
+                            MarchingSquaresVertex2D vertexB = new MarchingSquaresVertex2D(
+                                rawB.PositionX, rawB.PositionY, rawB.PositionZ, centroidU, centroidV, layerIndex, facetId);
+                            MarchingSquaresVertex2D vertexC = new MarchingSquaresVertex2D(
+                                rawC.PositionX, rawC.PositionY, rawC.PositionZ, centroidU, centroidV, layerIndex, facetId);
 
                             int indexA = buffer.AddVertex(vertexA);
                             int indexB = buffer.AddVertex(vertexB);
@@ -213,18 +245,11 @@ namespace Reromanlee.MarchingSquares.Extraction
             int localSampleWidth,
             int regionCellWidth,
             int horizontalEdgeCount,
-            float x0,
-            float x1,
-            float y0,
-            float y1,
-            float u0,
-            float u1,
-            float v0,
-            float v1,
-            float bl,
-            float br,
-            float tr,
-            float tl,
+            float blX, float blY, float blU, float blV,
+            float brX, float brY, float brU, float brV,
+            float trX, float trY, float trU, float trV,
+            float tlX, float tlY, float tlU, float tlV,
+            float bl, float br, float tr, float tl,
             float isoLevel,
             bool interpolate,
             float positionZ,
@@ -232,7 +257,8 @@ namespace Reromanlee.MarchingSquares.Extraction
             MarchingSquaresMeshBuffer buffer)
         {
             MarchingSquaresVertex2D vertex = BuildVertex(
-                pointId, x0, x1, y0, y1, u0, u1, v0, v1, bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId: 0);
+                pointId, blX, blY, blU, blV, brX, brY, brU, brV, trX, trY, trU, trV, tlX, tlY, tlU, tlV,
+                bl, br, tr, tl, isoLevel, interpolate, positionZ, layerIndex, facetId: 0);
 
             switch (pointId)
             {
@@ -259,18 +285,11 @@ namespace Reromanlee.MarchingSquares.Extraction
 
         private static MarchingSquaresVertex2D BuildVertex(
             int pointId,
-            float x0,
-            float x1,
-            float y0,
-            float y1,
-            float u0,
-            float u1,
-            float v0,
-            float v1,
-            float bl,
-            float br,
-            float tr,
-            float tl,
+            float blX, float blY, float blU, float blV,
+            float brX, float brY, float brU, float brV,
+            float trX, float trY, float trU, float trV,
+            float tlX, float tlY, float tlU, float tlV,
+            float bl, float br, float tr, float tl,
             float isoLevel,
             bool interpolate,
             float positionZ,
@@ -280,32 +299,40 @@ namespace Reromanlee.MarchingSquares.Extraction
             switch (pointId)
             {
                 case 0:
-                    return new MarchingSquaresVertex2D(x0, y0, positionZ, u0, v0, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(blX, blY, positionZ, blU, blV, layerIndex, facetId);
                 case 1:
-                    return new MarchingSquaresVertex2D(x1, y0, positionZ, u1, v0, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(brX, brY, positionZ, brU, brV, layerIndex, facetId);
                 case 2:
-                    return new MarchingSquaresVertex2D(x1, y1, positionZ, u1, v1, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(trX, trY, positionZ, trU, trV, layerIndex, facetId);
                 case 3:
-                    return new MarchingSquaresVertex2D(x0, y1, positionZ, u0, v1, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(tlX, tlY, positionZ, tlU, tlV, layerIndex, facetId);
                 case 4:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(bl, br, isoLevel, interpolate);
-                    return new MarchingSquaresVertex2D(x0 + (x1 - x0) * t, y0, positionZ, u0 + (u1 - u0) * t, v0, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(
+                        blX + (brX - blX) * t, blY + (brY - blY) * t, positionZ,
+                        blU + (brU - blU) * t, blV + (brV - blV) * t, layerIndex, facetId);
                 }
                 case 5:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(br, tr, isoLevel, interpolate);
-                    return new MarchingSquaresVertex2D(x1, y0 + (y1 - y0) * t, positionZ, u1, v0 + (v1 - v0) * t, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(
+                        brX + (trX - brX) * t, brY + (trY - brY) * t, positionZ,
+                        brU + (trU - brU) * t, brV + (trV - brV) * t, layerIndex, facetId);
                 }
                 case 6:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(tl, tr, isoLevel, interpolate);
-                    return new MarchingSquaresVertex2D(x0 + (x1 - x0) * t, y1, positionZ, u0 + (u1 - u0) * t, v1, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(
+                        tlX + (trX - tlX) * t, tlY + (trY - tlY) * t, positionZ,
+                        tlU + (trU - tlU) * t, tlV + (trV - tlV) * t, layerIndex, facetId);
                 }
                 case 7:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(bl, tl, isoLevel, interpolate);
-                    return new MarchingSquaresVertex2D(x0, y0 + (y1 - y0) * t, positionZ, u0, v0 + (v1 - v0) * t, layerIndex, facetId);
+                    return new MarchingSquaresVertex2D(
+                        blX + (tlX - blX) * t, blY + (tlY - blY) * t, positionZ,
+                        blU + (tlU - blU) * t, blV + (tlV - blV) * t, layerIndex, facetId);
                 }
                 default:
                     throw new ArgumentOutOfRangeException(nameof(pointId), "Invalid Marching Squares cell point identifier.");

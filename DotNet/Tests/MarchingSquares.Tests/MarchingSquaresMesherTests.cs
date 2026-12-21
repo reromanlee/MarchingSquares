@@ -1,10 +1,10 @@
 using System;
 using NUnit.Framework;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
 
-namespace Reromanlee.MarchingSquares.Tests
+namespace reromanlee.MarchingSquares.Tests
 {
     [TestFixture]
     internal sealed class MarchingSquaresMesherTests
@@ -175,6 +175,51 @@ namespace Reromanlee.MarchingSquares.Tests
 
             Assert.IsTrue(sawLayer0 && sawLayer1 && sawLayer2);
             ComputeClockwiseAreaAndAssertWinding(buffer);
+        }
+
+        [Test]
+        public void MaxSafeDiskJitterPreservesStrictClockwiseWindingAndBoundaryPinning()
+        {
+            ScalarField2D field = new ScalarField2D(33, 33);
+            field.FillFbmNoise(seed: 2026, frequency: 3.1f, octaves: 4);
+
+            MarchingSquaresMeshBuffer buffer = new MarchingSquaresMeshBuffer();
+            MarchingSquaresOptions options = new MarchingSquaresOptions(
+                isoLevel: 0.45f,
+                cellSize: 1.0f,
+                originX: 0.0f,
+                originY: 0.0f,
+                useLinearInterpolation: true,
+                saddleMode: SaddleDisambiguationMode.AsymptoticDecider,
+                shadingMode: MeshShadingMode.FlatPerTriangle,
+                vertexJitter: MarchingSquaresOptions.MaxSafeVertexJitter,
+                jitterSeed: 777);
+
+            MarchingSquaresMesher.ExtractMesh(field, options, buffer);
+            Assert.Greater(buffer.TriangleCount, 500);
+            ComputeClockwiseAreaAndAssertWinding(buffer);
+
+            // Verify outer viewport boundary stays strictly inside [0, 32] x [0, 32] (pinned edges).
+            ReadOnlySpan<MarchingSquaresVertex2D> vertices = buffer.Vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Assert.GreaterOrEqual(vertices[i].PositionX, -1e-5f);
+                Assert.LessOrEqual(vertices[i].PositionX, 32.0f + 1e-5f);
+                Assert.GreaterOrEqual(vertices[i].PositionY, -1e-5f);
+                Assert.LessOrEqual(vertices[i].PositionY, 32.0f + 1e-5f);
+            }
+
+            // Full-field jittered area (isoLevel 0.0) must match exact rectangle area 32 * 32 = 1024 with 0 overlaps or holes.
+            MarchingSquaresOptions fullOptions = new MarchingSquaresOptions(
+                isoLevel: 0.0f,
+                shadingMode: MeshShadingMode.FlatPerTriangle,
+                vertexJitter: MarchingSquaresOptions.MaxSafeVertexJitter,
+                jitterSeed: 999);
+            MarchingSquaresMesher.ExtractMesh(field, fullOptions, buffer);
+            float fullArea = ComputeClockwiseAreaAndAssertWinding(buffer);
+            Assert.That(fullArea, Is.EqualTo(1024.0f).Within(1e-2f));
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => new MarchingSquaresOptions(vertexJitter: 0.40f));
         }
 
         private static void SetSaddleCorners(ScalarField2D field, int caseMask, float insideValue, float outsideValue)

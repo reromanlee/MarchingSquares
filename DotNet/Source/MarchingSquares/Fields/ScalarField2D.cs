@@ -1,8 +1,8 @@
 using System;
-using Reromanlee.MarchingSquares.Common;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Common;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Fields
+namespace reromanlee.MarchingSquares.Fields
 {
     /// <summary>
     /// Mutable contiguous 2D float scalar field supporting binary and smooth SDF brush stamping with zero allocations.

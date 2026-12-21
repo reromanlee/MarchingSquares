@@ -1,7 +1,7 @@
 using System;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Extraction
+namespace reromanlee.MarchingSquares.Extraction
 {
     /// <summary>
     /// Caller-owned reusable 1D contour polyline output and topological stitching scratch buffer (0 B steady-state).

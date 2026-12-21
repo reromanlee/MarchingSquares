@@ -1,4 +1,4 @@
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Controls how ambiguous Marching Squares saddle cells (cases 5 and 10) resolve connectivity.

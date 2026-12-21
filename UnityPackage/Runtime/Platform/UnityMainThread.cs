@@ -1,7 +1,7 @@
 using System.Threading;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Platform
+namespace reromanlee.MarchingSquares.Platform
 {
     internal static class UnityMainThread
     {

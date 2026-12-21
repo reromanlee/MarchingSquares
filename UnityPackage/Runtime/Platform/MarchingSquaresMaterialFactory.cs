@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Reromanlee.MarchingSquares.Platform
+namespace reromanlee.MarchingSquares.Platform
 {
     /// <summary>
     /// Creates render-pipeline-agnostic vertex-color materials and handles deterministic Edit/Play Mode resource disposal.

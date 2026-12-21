@@ -1,7 +1,7 @@
 using System;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Extraction
+namespace reromanlee.MarchingSquares.Extraction
 {
     /// <summary>
     /// Caller-owned reusable mesh output and deduplication scratch buffer achieving 0 B steady-state allocations.

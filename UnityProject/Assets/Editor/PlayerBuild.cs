@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 
-namespace Reromanlee.MarchingSquares.ContinuousIntegration
+namespace reromanlee.MarchingSquares.ContinuousIntegration
 {
     public static class PlayerBuild
     {

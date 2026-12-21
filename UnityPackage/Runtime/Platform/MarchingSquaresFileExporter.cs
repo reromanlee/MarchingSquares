@@ -5,7 +5,7 @@ using UnityEngine;
 using System.Runtime.InteropServices;
 #endif
 
-namespace Reromanlee.MarchingSquares.Platform
+namespace reromanlee.MarchingSquares.Platform
 {
     /// <summary>
     /// Cross-platform binary file exporter supporting atomic Desktop/Mobile disk writes and WebGL browser downloads.

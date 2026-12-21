@@ -1,6 +1,6 @@
 using System;
 
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Threshold and Z-depth definition for one stratum in a multi-band Marching Squares extraction.

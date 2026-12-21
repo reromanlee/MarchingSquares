@@ -1,6 +1,6 @@
 using System;
 
-namespace Reromanlee.MarchingSquares.Common
+namespace reromanlee.MarchingSquares.Common
 {
     /// <summary>
     /// Deterministic, allocation-free 2D procedural noise generators (gradient FBM and Worley cellular fields).

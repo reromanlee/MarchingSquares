@@ -1,8 +1,8 @@
 {
-    "name": "Reromanlee.MarchingSquares.Samples.WallpaperGenerator",
-    "rootNamespace": "Reromanlee.MarchingSquares.Samples.WallpaperGenerator",
+    "name": "reromanlee.MarchingSquares.Samples.WallpaperGenerator",
+    "rootNamespace": "reromanlee.MarchingSquares.Samples.WallpaperGenerator",
     "references": [
-        "Reromanlee.MarchingSquares.Unity"
+        "reromanlee.MarchingSquares.Unity"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

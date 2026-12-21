@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Contracts;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Reromanlee.MarchingSquares.Samples.VoxelCanvas
+namespace reromanlee.MarchingSquares.Samples.VoxelCanvas
 {
     /// <summary>
     /// Programmatic UI Toolkit HUD and input-system-agnostic pointer canvas router for VoxelCanvas.

@@ -6,7 +6,7 @@ Zero-allocation 2D iso-contour and filled-mesh extraction package for Unity with
 
 ![MarchingSquares topographic contours, Worley facets, and VoxelCanvas 2D painter](Documentation/Assets/samples-collage.png)
 
-Built around a standalone `netstandard2.1` C# `9.0` core (`Reromanlee.MarchingSquares.dll`) paired with thin, render-pipeline-agnostic Unity runtime adapters. Runs identically from Unity `2022.3` LTS through `Unity 6+` across Desktop, Mobile, WebGL, and headless dedicated servers with zero external UPM dependencies.
+Built around a standalone `netstandard2.1` C# `9.0` core (`reromanlee.MarchingSquares.dll`) paired with thin, render-pipeline-agnostic Unity runtime adapters. Runs identically from Unity `2022.3` LTS through `Unity 6+` across Desktop, Mobile, WebGL, and headless dedicated servers with zero external UPM dependencies.
 
 Ships two complete interactive samples in `UnityPackage/Samples~/`: a layered Marching Squares wallpaper generator (`LowPoly Faceted` and `Smooth Topographic` modes with `1080p`/`1440p`/`4K` PNG export) and a `96x96` chunked 2D voxel and smooth SDF canvas painter with live `EdgeCollider2D` sync.
 
@@ -48,7 +48,7 @@ Detailed about performance - see [PERFORMANCE.md](Documentation/PERFORMANCE.md).
 1. Open Unity Package Manager (`Window > Package Manager`), click `+` -> `Add package from git URL...`, and enter:
 
 ```text
-https://github.com/reromanlee/MarchingSquares.git?path=/UnityPackage#1.0.0
+https://github.com/reromanlee/MarchingSquares.git?path=/UnityPackage#2.0.0
 ```
 
 2. Or import the two interactive scenes (`Wallpaper Generator` and `Voxel Canvas 2D`) directly from the package's `Samples` tab in Unity Package Manager.
@@ -58,10 +58,10 @@ https://github.com/reromanlee/MarchingSquares.git?path=/UnityPackage#1.0.0
 Populate a `ScalarField2D` (from procedural noise or brush strokes), extract into reusable `MarchingSquaresMeshBuffer` and `MarchingSquaresContourBuffer` instances, and upload to a Unity `Mesh` via `MarchingSquaresMeshAdapter`:
 
 ```csharp
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 
 ScalarField2D field = new ScalarField2D(65, 65);

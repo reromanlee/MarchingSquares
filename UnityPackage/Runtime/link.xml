@@ -1,4 +1,4 @@
 <linker>
-  <assembly fullname="Reromanlee.MarchingSquares" preserve="all" />
-  <assembly fullname="Reromanlee.MarchingSquares.Unity" preserve="all" />
+  <assembly fullname="reromanlee.MarchingSquares" preserve="all" />
+  <assembly fullname="reromanlee.MarchingSquares.Unity" preserve="all" />
 </linker>

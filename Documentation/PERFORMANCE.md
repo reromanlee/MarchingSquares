@@ -1,10 +1,10 @@
 ### Performance and allocation profile
 
-All hot paths in `Reromanlee.MarchingSquares` operate over flat arrays, generation-stamped integer edge tables, and caller-owned reusable buffers to hold steady-state managed heap allocations at `0 B` after warmup.
+All hot paths in `reromanlee.MarchingSquares` operate over flat arrays, generation-stamped integer edge tables, and caller-owned reusable buffers to hold steady-state managed heap allocations at `0 B` after warmup.
 
 ### Measured DotNet core benchmarks
 
-Measured in `Release` mode on `.NET 8.0` (`Reromanlee.MarchingSquares.dll`, `netstandard2.1`, single thread, warmed buffers, `GC.GetAllocatedBytesForCurrentThread()` verified):
+Measured in `Release` mode on `.NET 8.0` (`reromanlee.MarchingSquares.dll`, `netstandard2.1`, single thread, warmed buffers, `GC.GetAllocatedBytesForCurrentThread()` verified):
 
 | Workload | Grid dimensions | Output geometry | Mean CPU time | Steady-state allocation |
 | --- | --- | --- | --- | --- |

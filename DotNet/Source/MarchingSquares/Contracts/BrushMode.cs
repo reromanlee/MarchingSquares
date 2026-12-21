@@ -1,4 +1,4 @@
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Value transition curve applied when stamping a brush into a scalar field.

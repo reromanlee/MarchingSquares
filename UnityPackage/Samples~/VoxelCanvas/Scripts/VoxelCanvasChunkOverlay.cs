@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.InteropServices;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Platform;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Reromanlee.MarchingSquares.Samples.VoxelCanvas
+namespace reromanlee.MarchingSquares.Samples.VoxelCanvas
 {
     /// <summary>
     /// Renders chunk grid boundaries, fading dirty-chunk remesh flashes, and the active pointer brush cursor ring.

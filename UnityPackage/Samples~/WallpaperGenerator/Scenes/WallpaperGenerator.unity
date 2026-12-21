@@ -157,9 +157,10 @@ MonoBehaviour:
   _paletteId: 0
   _seed: 2026
   _bandCount: 8
-  _verticalCellCount: 16
-  _noiseFrequency: 2.1
-  _facetContrast: 0.085
+  _verticalCellCount: 7
+  _noiseFrequency: 1.45
+  _vertexJitter: 0.34
+  _facetContrast: 0.024
   _showContours: 0
   _contourHalfWidth: 0.018
 --- !u!4 &1075031050

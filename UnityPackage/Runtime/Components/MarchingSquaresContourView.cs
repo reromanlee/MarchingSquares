@@ -1,10 +1,10 @@
 using System;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Platform;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Components
+namespace reromanlee.MarchingSquares.Components
 {
     /// <summary>
     /// Renders stitched 1D Marching Squares contour polylines as a crisp RP-agnostic XY quad-ribbon mesh.

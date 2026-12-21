@@ -1,4 +1,4 @@
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Controls vertex sharing and facet indexing during triangle mesh extraction.

@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.InteropServices;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Reromanlee.MarchingSquares.UnityMesh
+namespace reromanlee.MarchingSquares.UnityMesh
 {
     /// <summary>
     /// Delegate computing per-vertex RGBA color during zero-allocation Unity mesh upload.
