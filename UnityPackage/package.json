@@ -20,5 +20,17 @@
   "author": {
     "name": "Roman Likhadievski",
     "url": "https://github.com/reromanlee"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "Wallpaper Generator",
+      "description": "Interactive layered Marching Squares wallpaper generator with LowPoly Faceted and Smooth Topographic modes, Crimson Dusk and themed palettes, 1D contour outlines, and 1080p/1440p/4K PNG export.",
+      "path": "Samples~/WallpaperGenerator"
+    },
+    {
+      "displayName": "Voxel Canvas 2D",
+      "description": "Chunked 96x96 2D voxel and smooth SDF painter demonstrating incremental chunk remeshing, 1D contour outlines, dirty-chunk flash highlights, and live EdgeCollider2D physics sync.",
+      "path": "Samples~/VoxelCanvas"
+    }
+  ]
 }
