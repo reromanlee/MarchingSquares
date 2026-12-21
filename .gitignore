@@ -8,8 +8,9 @@ Thumbs.db
 .claude/
 .agents/
 
-## NuGet packages
+## NuGet and package caches
 *.nupkg
+node_modules/
 
 ## .NET build output
 DotNet/**/bin/
@@ -47,3 +48,4 @@ DotNet/**/TestResults/
 /UnityProject/UserSettings/
 /UnityProject/*.csproj
 /UnityProject/*.sln
+/UnityProject/*.slnx
