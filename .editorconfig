@@ -1,0 +1,24 @@
+# Tells editors and AgentClarity how to save files: https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+encodetext_legacy = cp1252, cp1251, cp866, koi8-r
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+csharp_prefer_braces = true:warning
+
+[*.{json,yml,yaml,md,markdown,svg,uxml,uss,tss,xml,csproj,props}]
+indent_style = space
+indent_size = 2
+
+[*.{ps1,psm1,psd1}]
+charset = utf-8-bom
+
+[*.{bat,cmd}]
+end_of_line = crlf
