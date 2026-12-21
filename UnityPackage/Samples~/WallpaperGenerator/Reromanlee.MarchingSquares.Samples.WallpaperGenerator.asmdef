@@ -1,0 +1,16 @@
+{
+    "name": "Reromanlee.MarchingSquares.Samples.WallpaperGenerator",
+    "rootNamespace": "Reromanlee.MarchingSquares.Samples.WallpaperGenerator",
+    "references": [
+        "Reromanlee.MarchingSquares.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
