@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img">
+  <title>MarchingSquares 2D Package Architecture</title>
+  <desc>Three-lane downward architecture flowing from 2D scalar fields and procedural noise through the zero-allocation netstandard2.1 Marching Squares core into RP-agnostic Unity adapters and interactive samples.</desc>
+
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#E2E8F0" />
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569" />
+    </marker>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .title { font-size: 26px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 14px; font-weight: 400; fill: #475569; }
+      .lane { font-size: 12px; font-weight: 600; fill: #64748B; letter-spacing: 0.8px; }
+      .pill-text { font-size: 12px; font-weight: 600; }
+      .card-title { font-size: 15px; font-weight: 600; fill: #0F172A; }
+      .card-sub { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .footer-text { font-size: 12.5px; font-weight: 500; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1280" height="720" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <rect x="0" y="0" width="1280" height="720" rx="12" fill="url(#dot-grid)" />
+
+  <text x="640" y="64" text-anchor="middle" class="sans title">MarchingSquares 2D Architecture</text>
+  <text x="640" y="92" text-anchor="middle" class="sans subtitle">Zero-allocation netstandard2.1 core feeding RP-agnostic Unity adapters and interactive samples</text>
+
+  <text x="196" y="140" text-anchor="middle" class="mono lane">SCALAR INPUTS</text>
+  <text x="596" y="140" text-anchor="middle" class="mono lane">DOTNET CORE ENGINE</text>
+  <text x="1044" y="140" text-anchor="middle" class="mono lane">UNITY RUNTIME &amp; SAMPLES</text>
+
+  <!-- Dashed container for DotNet netstandard2.1 plugin -->
+  <rect x="408" y="164" width="376" height="404" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.25" stroke-dasharray="6 4" />
+  <rect x="468" y="152" width="256" height="24" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.25" />
+  <text x="596" y="168" text-anchor="middle" class="mono pill-text" fill="#475569">Reromanlee.MarchingSquares.dll</text>
+
+  <!-- Connectors drawn after dashed scope and before solid cards -->
+  <path d="M 336 232 C 378 232, 378 244, 420 244" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 336 364 C 378 364, 378 372, 420 372" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 336 496 C 378 496, 378 496, 420 496" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <path d="M 768 244 C 814 244, 814 232, 860 232" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 768 372 C 814 372, 814 364, 860 364" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 768 496 C 814 496, 814 496, 860 496" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <!-- Lane 1: Scalar Inputs -->
+  <rect x="56" y="184" width="280" height="104" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" />
+  <text x="72" y="212" class="sans card-title">ScalarField2D</text>
+  <text x="72" y="234" class="sans card-sub">Flat float[] grid and brush stamping</text>
+  <rect x="72" y="248" width="248" height="28" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
+  <text x="196" y="266" text-anchor="middle" class="mono pill-text" fill="#1D4ED8">BinaryVoxel &amp; SmoothFalloff</text>
+
+  <rect x="56" y="312" width="280" height="104" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" />
+  <text x="72" y="340" class="sans card-title">ChunkedScalarField2D</text>
+  <text x="72" y="362" class="sans card-sub">Shared-border dirty chunk queue</text>
+  <rect x="72" y="376" width="248" height="28" rx="6" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1" />
+  <text x="196" y="394" text-anchor="middle" class="mono pill-text" fill="#1D4ED8">O(1) dirty flags, 0 seams</text>
+
+  <rect x="56" y="440" width="280" height="104" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+  <text x="72" y="468" class="sans card-title">DeterministicNoise2D</text>
+  <text x="72" y="490" class="sans card-sub">Seeded FBM gradient &amp; Worley fields</text>
+  <rect x="72" y="504" width="248" height="28" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1" />
+  <text x="196" y="522" text-anchor="middle" class="mono pill-text" fill="#B45309">Common/ zero-alloc fill</text>
+
+  <!-- Lane 2: DotNet Core Engine -->
+  <rect x="424" y="192" width="344" height="104" rx="8" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5" />
+  <text x="440" y="220" class="sans card-title">MarchingSquaresMesher</text>
+  <text x="440" y="242" class="sans card-sub">16 cases, saddle decider, flat &amp; indexed bands</text>
+  <rect x="440" y="256" width="312" height="28" rx="6" fill="#E0E7FF" stroke="#6366F1" stroke-width="1" />
+  <text x="596" y="274" text-anchor="middle" class="mono pill-text" fill="#4338CA">MarchingSquaresMeshBuffer (0 B)</text>
+
+  <rect x="424" y="320" width="344" height="104" rx="8" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5" />
+  <text x="440" y="348" class="sans card-title">MarchingSquaresContourExtractor</text>
+  <text x="440" y="370" class="sans card-sub">O(N) topological edge loop and chain stitcher</text>
+  <rect x="440" y="384" width="312" height="28" rx="6" fill="#E0E7FF" stroke="#6366F1" stroke-width="1" />
+  <text x="596" y="402" text-anchor="middle" class="mono pill-text" fill="#4338CA">MarchingSquaresContourBuffer (0 B)</text>
+
+  <rect x="424" y="448" width="344" height="104" rx="8" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5" />
+  <text x="440" y="476" class="sans card-title">ChunkedMarchingSquares</text>
+  <text x="440" y="498" class="sans card-sub">Remeshes only touched chunk regions</text>
+  <rect x="440" y="512" width="312" height="28" rx="6" fill="#E0E7FF" stroke="#6366F1" stroke-width="1" />
+  <text x="596" y="530" text-anchor="middle" class="mono pill-text" fill="#4338CA">Deterministic sub-region API</text>
+
+  <!-- Lane 3: Unity Runtime & Samples -->
+  <rect x="864" y="184" width="360" height="104" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+  <text x="880" y="212" class="sans card-title">MarchingSquaresMeshAdapter</text>
+  <text x="880" y="234" class="sans card-sub">24 B packed vertex upload &amp; contour ribbons</text>
+  <rect x="880" y="248" width="328" height="28" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1" />
+  <text x="1044" y="266" text-anchor="middle" class="mono pill-text" fill="#047857">Sprites/Default (Built-in + URP)</text>
+
+  <rect x="864" y="312" width="360" height="104" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+  <text x="880" y="340" class="sans card-title">Chunk, Contour &amp; Collider Views</text>
+  <text x="880" y="362" class="sans card-sub">ChunkView, ContourView, EdgeCollider2DSync</text>
+  <rect x="880" y="376" width="328" height="28" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1" />
+  <text x="1044" y="394" text-anchor="middle" class="mono pill-text" fill="#047857">Headless-safe + WebGL .jslib</text>
+
+  <rect x="864" y="440" width="360" height="104" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+  <text x="880" y="468" class="sans card-title">Interactive Samples~</text>
+  <text x="880" y="490" class="sans card-sub">WallpaperGenerator &amp; VoxelCanvas scenes</text>
+  <rect x="880" y="504" width="156" height="28" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1" />
+  <text x="958" y="522" text-anchor="middle" class="mono pill-text" fill="#047857">LowPoly + PNG</text>
+  <rect x="1052" y="504" width="156" height="28" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1" />
+  <text x="1130" y="522" text-anchor="middle" class="mono pill-text" fill="#047857">96x96 Chunks</text>
+
+  <!-- Footer invariants bar -->
+  <rect x="56" y="608" width="1168" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <text x="640" y="641" text-anchor="middle" class="mono footer-text">Verified: 0 B steady-state GC | Unity 2022.3 LTS - Unity 6+ | SHA-256 SourceFingerprint PDB | 0 UPM deps</text>
+</svg>
