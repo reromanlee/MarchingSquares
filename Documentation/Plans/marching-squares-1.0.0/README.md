@@ -1,7 +1,7 @@
 ### Marching Squares 1.0.0 Plan
 
-- Status: In Progress (15/19 tasks complete | Next: F1, F2)
-- Total Estimate: 6h 40m (Remaining: 1h 15m)
+- Status: Complete (19/19 tasks complete)
+- Total Estimate: 6h 40m (Remaining: 0m)
 - Execution Mode: Parallel waves via Coordinator (`A3` and `B1` write-disjoint after `A2`; `D` and `E` write-disjoint after `C3`; `F1` and `F2` write-disjoint after `E3`)
 - Delivery: 3 PRs (`create: package core` -> `A, B, C`; `feature: unity samples` -> `D, E`; `polish: docs and visuals` -> `F, G`)
 - Goal: Build and ship `com.reromanlee.marchingsquares` `1.0.0`, a public MIT 2D Marching Squares Unity Package (`2022.3` LTS through `Unity 6+`) backed by a zero-allocation `DotNet` `netstandard2.1` core (`Reromanlee.MarchingSquares.dll`) with two interactive samples (`WallpaperGenerator` and `VoxelCanvas`), cross-version Unity tests, architecture diagram, and captured README visuals.
@@ -30,9 +30,9 @@
 
 ### Automation Tools
 
-- Tools Used: `solve_together.py`, `agent_automation.py`, `unity_package.py`, `repository_workflow.py`, `harden_rules.py`, `blueprint_diagram.py`, `render_studio.py`, `product_brand.py`, `clean_markdown.py`, `clean_text.py`, `encode_text.py`, `line_endings.py`, scratch `build_sample_scenes.py`, scratch `verify_samples_and_tests.py`
-- Promotion Candidates: `verify_samples_and_tests.py` (mounts `Samples~/` across multiple Unity versions, checks missing scripts + tests, and cleans Unity 6 manifest/artifact drift)
-- Bottlenecks and Permission Gaps: WindowsApps `python.exe` stub bypassed via `& "C:/Program Files/Python315/python.exe"`; Unity `6000.0` auto-injects template packages (`com.unity.ads`/`purchasing`) and `.slnx`/`.vsconfig` on fresh project open (guarded by `verify_samples_and_tests.py` cleanup + `.gitignore`); `resvg` and `magick` not on PATH (handled by `blueprint-diagram` / `render-studio` fallback probes during Scope `F`); `gemini` delivery permissions active (`READY`).
+- Tools Used: `solve_together.py`, `agent_automation.py`, `unity_package.py`, `repository_workflow.py`, `harden_rules.py`, `blueprint_diagram.py`, `render_studio.py`, `product_brand.py`, `clean_markdown.py`, `clean_text.py`, `encode_text.py`, `line_endings.py`, scratch `build_sample_scenes.py`, scratch `verify_samples_and_tests.py`, scratch `capture_sample_visuals.py`
+- Promotion Candidates: `verify_samples_and_tests.py` (multi-version Unity `Samples~` mount/verify/cleanup runner) and `build_sample_scenes.py` (Unity `2022.3` LTS serialized scene/PanelSettings generator)
+- Bottlenecks and Permission Gaps: WindowsApps `python.exe` stub bypassed via `& "C:/Program Files/Python315/python.exe"`; Unity `6000.0` auto-injects template packages (`com.unity.ads`/`purchasing`) and `.slnx`/`.vsconfig` on fresh project open (guarded by `verify_samples_and_tests.py` cleanup + `.gitignore`); `resvg` and `magick` absent on PATH (resolved via Inkscape + Chrome + FFmpeg detected by `render_studio.py probe`); `gemini` delivery permissions active (`READY`).
 
 ### Priority Scopes
 
@@ -43,8 +43,8 @@
 | `C` | [c-unity-package-runtime-and-tests.md](c-unity-package-runtime-and-tests.md) | `Depends on: B4` | `Complete (3/3)` | `1h 05m` | UPM manifest, runtime mesh/contour/chunk/collider/WebGL adapters, Unity `2022.3` + `6000.0` tests (`Slice 1`). |
 | `D` | [d-wallpaper-generator-sample.md](d-wallpaper-generator-sample.md) | `Depends on: C3` | `Complete (2/2)` | `55m` | Layered Marching Squares wallpaper generator, Crimson Dusk default, PNG export (`Slice 2`, parallel with `E`). |
 | `E` | [e-voxel-canvas-sample.md](e-voxel-canvas-sample.md) | `Depends on: C3` | `Complete (3/3)` | `1h 10m` | Chunked 2D voxel painter, contours, dirty-chunk overlay, `EdgeCollider2D`, multi-version join (`Slice 2`). |
-| `F` | [f-visuals-and-diagrams.md](f-visuals-and-diagrams.md) | `Depends on: E3` | `Pending (0/2)` | `40m` | `1280x720` architecture SVG blueprint and `2x`-captured README cover + collage (`Slice 3`). |
-| `G` | [g-documentation-and-release-hygiene.md](g-documentation-and-release-hygiene.md) | `Depends on: A3, F1, F2` | `Pending (0/2)` | `35m` | Public `README.md`, `Documentation/`, `1.0.0` changelog, and full verification gate (`Slice 3`). |
+| `F` | [f-visuals-and-diagrams.md](f-visuals-and-diagrams.md) | `Depends on: E3` | `Complete (2/2)` | `40m` | `1280x720` architecture SVG blueprint and `2x`-captured README cover + collage (`Slice 3`). |
+| `G` | [g-documentation-and-release-hygiene.md](g-documentation-and-release-hygiene.md) | `Depends on: A3, F1, F2` | `Complete (2/2)` | `35m` | Public `README.md`, `Documentation/`, `1.0.0` changelog, and full verification gate (`Slice 3`). |
 
 ### Notes
 

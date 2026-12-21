@@ -43,8 +43,8 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
         [SerializeField] private int _seed = 2026;
         [SerializeField] private int _bandCount = 8;
         [SerializeField] private int _verticalCellCount = 16;
-        [SerializeField] private float _noiseFrequency = 2.1f;
-        [SerializeField] private float _facetContrast = 0.085f;
+        [SerializeField] private float _noiseFrequency = 1.85f;
+        [SerializeField] private float _facetContrast = 0.038f;
         [SerializeField] private bool _showContours = false;
         [SerializeField] private float _contourHalfWidth = 0.018f;
 
@@ -250,7 +250,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
             EnsureSceneObjects();
 
             int cellsY = Mathf.Clamp(_verticalCellCount, 8, 90);
-            int cellsX = Mathf.Max(8, Mathf.RoundToInt(cellsY * (WorldWidth / WorldHeight)));
+            int cellsX = Mathf.Max(8, Mathf.CeilToInt(cellsY * (WorldWidth / WorldHeight)));
             int sampleWidth = cellsX + 1;
             int sampleHeight = cellsY + 1;
 
