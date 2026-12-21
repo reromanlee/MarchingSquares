@@ -1,0 +1,24 @@
+{
+  "name": "com.reromanlee.marchingsquares",
+  "version": "1.0.0",
+  "displayName": "Marching Squares",
+  "description": "Zero-allocation 2D Marching Squares scalar field mesher, contour polyline extractor, and chunked incremental remesher for Unity 2022.3 LTS through Unity 6+ across all render pipelines.",
+  "unity": "2022.3",
+  "license": "MIT",
+  "licensesUrl": "https://github.com/reromanlee/MarchingSquares/blob/main/LICENSE.md",
+  "documentationUrl": "https://github.com/reromanlee/MarchingSquares#readme",
+  "changelogUrl": "https://github.com/reromanlee/MarchingSquares/blob/main/CHANGELOG.md",
+  "keywords": [
+    "marching-squares",
+    "2d-mesh",
+    "contour",
+    "isolines",
+    "procedural",
+    "voxels",
+    "wallpaper"
+  ],
+  "author": {
+    "name": "Roman Likhadievski",
+    "url": "https://github.com/reromanlee"
+  }
+}

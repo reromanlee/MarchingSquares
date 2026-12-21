@@ -1,0 +1,725 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Reromanlee.MarchingSquares</name>
+    </assembly>
+    <members>
+        <member name="T:Reromanlee.MarchingSquares.Chunking.ChunkExtractedHandler">
+            <summary>
+            Callback invoked once per dirty chunk after incremental mesh and optional contour extraction completes.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Chunking.ChunkedMarchingSquares">
+            <summary>
+            Orchestrates zero-allocation incremental remeshing of dirty chunks inside a <see cref="T:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D"/>.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Chunking.ChunkedMarchingSquares.#ctor(System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Creates a chunked extractor owning reusable mesh and contour scratch buffers.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Chunking.ChunkedMarchingSquares.ExtractChunk(Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D,Reromanlee.MarchingSquares.Contracts.ChunkCoordinate,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer,Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer)">
+            <summary>
+            Extracts filled mesh (and optional 1D contour polylines) for a single chunk into caller-supplied buffers.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Chunking.ChunkedMarchingSquares.ProcessDirtyChunks(Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,System.Boolean,Reromanlee.MarchingSquares.Chunking.ChunkExtractedHandler)">
+            <summary>
+            Remeshes every currently dirty chunk in <paramref name="field"/>, invoking <paramref name="onChunkExtracted"/>
+            per chunk, and clears the dirty queue afterward.
+            </summary>
+            <returns>Number of dirty chunks processed during this call.</returns>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Common.DeterministicNoise2D">
+            <summary>
+            Deterministic, allocation-free 2D procedural noise generators (gradient FBM and Worley cellular fields).
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.DeterministicNoise2D.EvaluateGradient(System.Single,System.Single,System.Int32)">
+            <summary>
+            Evaluates smooth 2D gradient noise mapped to [0, 1].
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.DeterministicNoise2D.EvaluateFbm(System.Single,System.Single,System.Int32,System.Int32,System.Single,System.Single)">
+            <summary>
+            Evaluates multi-octave fractal Brownian motion over 2D gradient noise normalized to [0, 1].
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.DeterministicNoise2D.EvaluateWorley(System.Single,System.Single,System.Int32,System.Single)">
+            <summary>
+            Evaluates 2D Worley cellular F1 distance mapped to [0, 1].
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.DeterministicNoise2D.FillFbm(System.Span{System.Single},System.Int32,System.Int32,System.Int32,System.Single,System.Int32,System.Single,System.Single,System.Single,System.Single)">
+            <summary>
+            Populates <paramref name="destination"/> (row-major <paramref name="sampleWidth"/> x <paramref name="sampleHeight"/>)
+            with deterministic FBM gradient noise in-place.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.DeterministicNoise2D.FillWorley(System.Span{System.Single},System.Int32,System.Int32,System.Int32,System.Single,System.Single,System.Boolean,System.Single)">
+            <summary>
+            Populates <paramref name="destination"/> (row-major <paramref name="sampleWidth"/> x <paramref name="sampleHeight"/>)
+            with deterministic Worley cellular noise in-place.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Common.MarchingSquaresTables">
+            <summary>
+            Static 16-case (plus 2 connected saddle configurations) Marching Squares lookup tables.
+            Point indices: 0=BL, 1=BR, 2=TR, 3=TL, 4=BottomEdge, 5=RightEdge, 6=TopEdge, 7=LeftEdge.
+            Triangles are wound clockwise in the XY plane for left-handed Unity front-facing (-Z) rendering.
+            Contour segments are directed with the inside (&gt;= isoLevel) region strictly on the right-hand side.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.Case5Connected">
+            <summary>
+            Connected-saddle configuration index for case 5 (BL + TR bridged across center).
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.Case10Connected">
+            <summary>
+            Connected-saddle configuration index for case 10 (BR + TL bridged across center).
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.Case15AlternateTriangles">
+            <summary>
+            Alternate diagonal triangulation for case 15 used on odd checkerboard cells in flat-shaded mode.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.TriangleTable">
+            <summary>
+            Flat triangle index triplets (clockwise XY winding) for each of the 18 Marching Squares configurations.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.ContourSegmentTable">
+            <summary>
+            Directed contour edge pairs (startEdge, endEdge in 4..7) keeping inside (&gt;= isoLevel) on the right.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.ResolveConfiguration(System.Single,System.Single,System.Single,System.Single,System.Single,Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode)">
+            <summary>
+            Resolves the final configuration index (0..17) accounting for saddle disambiguation on cases 5 and 10.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Common.MarchingSquaresTables.ComputeEdgeParameter(System.Single,System.Single,System.Single,System.Boolean)">
+            <summary>
+            Computes normalized edge crossing parameter t in [0, 1] along an edge from valueA to valueB.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.BrushMode">
+            <summary>
+            Value transition curve applied when stamping a brush into a scalar field.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.BrushMode.BinaryVoxel">
+            <summary>
+            Writes hard binary occupancy values (0 or 1) inside the brush footprint.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.BrushMode.SmoothFalloff">
+            <summary>
+            Blends smooth radial or square distance falloff values for organic contoured strokes.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.BrushShape">
+            <summary>
+            Brush footprint geometry for stamping values into a scalar field.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.BrushShape.Circle">
+            <summary>
+            Euclidean circular footprint around the brush center.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.BrushShape.Square">
+            <summary>
+            Axis-aligned square footprint around the brush center.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate">
+            <summary>
+            Integer coordinate identifying one chunk inside a chunked scalar field.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.ChunkX">
+            <summary>
+            Zero-based horizontal chunk index.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.ChunkY">
+            <summary>
+            Zero-based vertical chunk index.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Initializes a chunk coordinate.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.Equals(Reromanlee.MarchingSquares.Contracts.ChunkCoordinate)">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.Equals(System.Object)">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.GetHashCode">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.op_Equality(Reromanlee.MarchingSquares.Contracts.ChunkCoordinate,Reromanlee.MarchingSquares.Contracts.ChunkCoordinate)">
+            <summary>
+            Compares two chunk coordinates for equality.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.op_Inequality(Reromanlee.MarchingSquares.Contracts.ChunkCoordinate,Reromanlee.MarchingSquares.Contracts.ChunkCoordinate)">
+            <summary>
+            Compares two chunk coordinates for inequality.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ChunkCoordinate.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.ContourPoint2D">
+            <summary>
+            Two-dimensional point along an extracted iso-contour polyline.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPoint2D.PositionX">
+            <summary>
+            World-space X coordinate.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPoint2D.PositionY">
+            <summary>
+            World-space Y coordinate.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ContourPoint2D.#ctor(System.Single,System.Single)">
+            <summary>
+            Initializes a 2D contour point.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.ContourPolyline">
+            <summary>
+            Descriptor slice referencing a stitched contour chain or closed loop inside a contour buffer.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPolyline.StartIndex">
+            <summary>
+            Zero-based start index within the owning contour point array.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPolyline.PointCount">
+            <summary>
+            Number of vertices belonging to this polyline (excludes duplicate closing point for closed loops).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPolyline.IsClosedLoop">
+            <summary>
+            True when the final point connects back to the first point as a closed contour loop.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.ContourPolyline.LayerIndex">
+            <summary>
+            Layer index stamped from extraction options.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.ContourPolyline.#ctor(System.Int32,System.Int32,System.Boolean,System.Int32)">
+            <summary>
+            Initializes a contour polyline descriptor.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.IScalarField2D">
+            <summary>
+            Read-only two-dimensional scalar field sampled at integer grid vertices.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.SampleWidth">
+            <summary>
+            Number of scalar sample columns along the X axis. Must be at least 2.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.SampleHeight">
+            <summary>
+            Number of scalar sample rows along the Y axis. Must be at least 2.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.CellWidth">
+            <summary>
+            Number of Marching Squares cells along the X axis (<see cref="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.SampleWidth"/> - 1).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.CellHeight">
+            <summary>
+            Number of Marching Squares cells along the Y axis (<see cref="P:Reromanlee.MarchingSquares.Contracts.IScalarField2D.SampleHeight"/> - 1).
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.IScalarField2D.GetValue(System.Int32,System.Int32)">
+            <summary>
+            Returns the scalar sample value at vertex (<paramref name="sampleX"/>, <paramref name="sampleY"/>).
+            </summary>
+            <param name="sampleX">Zero-based horizontal sample coordinate.</param>
+            <param name="sampleY">Zero-based vertical sample coordinate.</param>
+            <returns>Scalar density value at the specified sample point.</returns>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.IsoBandDefinition">
+            <summary>
+            Threshold and Z-depth definition for one stratum in a multi-band Marching Squares extraction.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IsoBandDefinition.IsoLevel">
+            <summary>
+            Scalar threshold for this contour layer.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IsoBandDefinition.PositionZ">
+            <summary>
+            World-space Z depth offset preventing z-fighting across stacked bands.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.IsoBandDefinition.LayerIndex">
+            <summary>
+            Zero-based band index stamped on vertices emitted for this layer.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.IsoBandDefinition.#ctor(System.Single,System.Single,System.Int32)">
+            <summary>
+            Creates a validated iso-band definition.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions">
+            <summary>
+            Immutable extraction parameters controlling iso-threshold, world transform, interpolation, and shading.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.Default">
+            <summary>
+            Default extraction configuration (iso-level 0.5, unit cells, linear interpolation, asymptotic decider).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.IsoLevel">
+            <summary>
+            Scalar threshold separating inside (&gt;= IsoLevel) from outside (&lt; IsoLevel).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.CellSize">
+            <summary>
+            World-space width and height of one scalar cell in units. Must be strictly positive.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.OriginX">
+            <summary>
+            World-space X coordinate of scalar sample (0, 0).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.OriginY">
+            <summary>
+            World-space Y coordinate of scalar sample (0, 0).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.UseLinearInterpolation">
+            <summary>
+            When true, interpolates edge crossings linearly by corner scalar weights; when false, uses edge midpoints.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.SaddleMode">
+            <summary>
+            Ambiguity resolver for saddle configurations (cases 5 and 10).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.ShadingMode">
+            <summary>
+            Vertex topology strategy (shared indexed vertices vs unshared flat-shaded triangles).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.PositionZ">
+            <summary>
+            Constant Z coordinate assigned to emitted 2D mesh vertices (useful for layered strata stacking).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.LayerIndex">
+            <summary>
+            User-defined integer layer tag stamped onto emitted vertices and polylines.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.#ctor(System.Single,System.Single,System.Single,System.Single,System.Boolean,Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode,Reromanlee.MarchingSquares.Contracts.MeshShadingMode,System.Single,System.Int32)">
+            <summary>
+            Creates a validated extraction options structure.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions.WithLayer(System.Single,System.Single,System.Int32)">
+            <summary>
+            Returns a copy of these options with updated iso-level, Z offset, and layer index.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D">
+            <summary>
+            Compact 2D Marching Squares mesh vertex carrying world position, normalized UV coordinates, layer, and facet ID.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.PositionX">
+            <summary>
+            World-space X coordinate.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.PositionY">
+            <summary>
+            World-space Y coordinate.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.PositionZ">
+            <summary>
+            World-space Z coordinate.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.NormalizedU">
+            <summary>
+            Normalized horizontal field coordinate in [0, 1].
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.NormalizedV">
+            <summary>
+            Normalized vertical field coordinate in [0, 1].
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.LayerIndex">
+            <summary>
+            Layer or iso-band index associated with this vertex.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.TriangleFacetId">
+            <summary>
+            Deterministic triangle facet identifier (nonzero only when extracted in flat-per-triangle mode).
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Contracts.MarchingSquaresVertex2D.#ctor(System.Single,System.Single,System.Single,System.Single,System.Single,System.Int32,System.Int32)">
+            <summary>
+            Initializes a mesh vertex value.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.MeshShadingMode">
+            <summary>
+            Controls vertex sharing and facet indexing during triangle mesh extraction.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.MeshShadingMode.IndexedSharedVertices">
+            <summary>
+            Shares corner and edge vertices across adjacent cells for minimal vertex count.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.MeshShadingMode.FlatPerTriangle">
+            <summary>
+            Emits unique vertices per triangle with deterministic facet identifiers for flat LowPoly shading.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode">
+            <summary>
+            Controls how ambiguous Marching Squares saddle cells (cases 5 and 10) resolve connectivity.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode.AsymptoticDecider">
+            <summary>
+            Evaluates the bilinear center average against the iso-level (asymptotic decider).
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode.ConnectInside">
+            <summary>
+            Always connects diagonally opposite inside corners into a single filled bridge.
+            </summary>
+        </member>
+        <member name="F:Reromanlee.MarchingSquares.Contracts.SaddleDisambiguationMode.SeparateInside">
+            <summary>
+            Always separates diagonally opposite inside corners into two disjoint triangles.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer">
+            <summary>
+            Caller-owned reusable 1D contour polyline output and topological stitching scratch buffer (0 B steady-state).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.PointCount">
+            <summary>
+            Total number of contour points across all extracted polylines.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.PolylineCount">
+            <summary>
+            Total number of extracted contour polylines (closed loops and open chains).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.Points">
+            <summary>
+            Read-only span of all emitted contour points.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.Polylines">
+            <summary>
+            Read-only span of extracted polyline descriptors.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Creates a reusable contour buffer with optional initial capacities.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.Clear">
+            <summary>
+            Resets polyline and point counts to zero while retaining backing arrays for reuse.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer.GetPolylinePoints(Reromanlee.MarchingSquares.Contracts.ContourPolyline@)">
+            <summary>
+            Returns the point span belonging to <paramref name="polyline"/>.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourExtractor">
+            <summary>
+            Zero-allocation 1D iso-contour polyline extractor stitching closed loops and open chains in O(cells) time.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourExtractor.ExtractContours(Reromanlee.MarchingSquares.Contracts.IScalarField2D,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer)">
+            <summary>
+            Extracts stitched 1D iso-contour polylines across the entire <paramref name="field"/> into <paramref name="buffer"/>.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourExtractor.ExtractRegionContours(Reromanlee.MarchingSquares.Contracts.IScalarField2D,System.Int32,System.Int32,System.Int32,System.Int32,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer)">
+            <summary>
+            Extracts stitched 1D iso-contour polylines for a sub-rectangle of cells (such as one chunk).
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourExtractor.ExtractLayeredContours(Reromanlee.MarchingSquares.Contracts.IScalarField2D,System.ReadOnlySpan{Reromanlee.MarchingSquares.Contracts.IsoBandDefinition},Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresContourBuffer)">
+            <summary>
+            Extracts stitched 1D contour polylines for multiple iso-band levels into a single buffer.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer">
+            <summary>
+            Caller-owned reusable mesh output and deduplication scratch buffer achieving 0 B steady-state allocations.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.VertexCount">
+            <summary>
+            Number of emitted vertices currently stored in the buffer.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.IndexCount">
+            <summary>
+            Number of emitted triangle indices currently stored in the buffer.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.TriangleCount">
+            <summary>
+            Number of emitted triangles (<see cref="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.IndexCount"/> / 3).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.Vertices">
+            <summary>
+            Read-only contiguous span of emitted vertices.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.Indices">
+            <summary>
+            Read-only contiguous span of emitted triangle indices.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.#ctor(System.Int32,System.Int32)">
+            <summary>
+            Creates a reusable mesh buffer with optional initial capacities.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer.Clear">
+            <summary>
+            Resets vertex and index counts to zero while retaining allocated backing arrays for reuse.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMesher">
+            <summary>
+            Zero-allocation 2D Marching Squares filled triangle mesh extractor supporting indexed, flat LowPoly, and layered band outputs.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMesher.ExtractMesh(Reromanlee.MarchingSquares.Contracts.IScalarField2D,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer)">
+            <summary>
+            Extracts filled 2D triangles across the entire <paramref name="field"/> into <paramref name="buffer"/>.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMesher.ExtractRegion(Reromanlee.MarchingSquares.Contracts.IScalarField2D,System.Int32,System.Int32,System.Int32,System.Int32,Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer)">
+            <summary>
+            Extracts filled 2D triangles for a sub-rectangle of cells (such as one chunk) into <paramref name="buffer"/>.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Extraction.MarchingSquaresMesher.ExtractLayeredBands(Reromanlee.MarchingSquares.Contracts.IScalarField2D,System.ReadOnlySpan{Reromanlee.MarchingSquares.Contracts.IsoBandDefinition},Reromanlee.MarchingSquares.Contracts.MarchingSquaresOptions@,Reromanlee.MarchingSquares.Extraction.MarchingSquaresMeshBuffer)">
+            <summary>
+            Extracts multiple stacked iso-band layers into a single unified mesh buffer for layered contour wallpapers.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D">
+            <summary>
+            Chunk-partitioned 2D scalar field backed by a single contiguous sample buffer for seam-free incremental updates.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ChunkCountX">
+            <summary>
+            Number of chunks along the X axis.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ChunkCountY">
+            <summary>
+            Number of chunks along the Y axis.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ChunkCellSize">
+            <summary>
+            Number of Marching Squares cells per chunk edge.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.TotalChunkCount">
+            <summary>
+            Total number of chunks (<see cref="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ChunkCountX"/> * <see cref="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ChunkCountY"/>).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.DirtyChunkCount">
+            <summary>
+            Number of chunks currently marked dirty and awaiting remeshing.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.DirtyChunks">
+            <summary>
+            Direct read-only span of currently queued dirty chunk coordinates.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.BackingField">
+            <summary>
+            Underlying contiguous scalar field shared across all chunks.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.SampleWidth">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.SampleHeight">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.CellWidth">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.CellHeight">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.#ctor(System.Int32,System.Int32,System.Int32,System.Single)">
+            <summary>
+            Initializes a chunked scalar field with exact shared-border vertices across adjacent chunks.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.GetValue(System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.SetValue(System.Int32,System.Int32,System.Single)">
+            <summary>
+            Sets a single scalar sample and marks every chunk sharing that vertex dirty.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.Clear(System.Single)">
+            <summary>
+            Clears all samples to <paramref name="fillValue"/> and marks every chunk dirty.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ApplyBrush(System.Single,System.Single,System.Single,System.Single,Reromanlee.MarchingSquares.Contracts.BrushShape,Reromanlee.MarchingSquares.Contracts.BrushMode,System.Single)">
+            <summary>
+            Stamps a single brush dab and marks only affected chunks (including shared boundary neighbors) dirty.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ApplyStrokeSegment(System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,Reromanlee.MarchingSquares.Contracts.BrushShape,Reromanlee.MarchingSquares.Contracts.BrushMode,System.Single)">
+            <summary>
+            Stamps a continuous brush stroke along the segment from start to end so fast drags leave zero gaps.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.MarkAllChunksDirty">
+            <summary>
+            Marks every chunk in the grid dirty so the next extraction pass rebuilds all chunks.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.MarkSampleRegionDirty(System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Marks all chunks overlapping sample region [<paramref name="minSampleX"/>..<paramref name="maxSampleX"/>] x
+            [<paramref name="minSampleY"/>..<paramref name="maxSampleY"/>] dirty, including shared chunk-border halos.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.IsChunkDirty(Reromanlee.MarchingSquares.Contracts.ChunkCoordinate)">
+            <summary>
+            Returns true if <paramref name="chunk"/> is currently marked dirty.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.ClearDirtyChunks">
+            <summary>
+            Clears all dirty chunk markers after remeshing completes.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ChunkedScalarField2D.GetChunkCellBounds(Reromanlee.MarchingSquares.Contracts.ChunkCoordinate,System.Int32@,System.Int32@,System.Int32@,System.Int32@)">
+            <summary>
+            Returns the cell coordinate rectangle owned by <paramref name="chunk"/>.
+            </summary>
+        </member>
+        <member name="T:Reromanlee.MarchingSquares.Fields.ScalarField2D">
+            <summary>
+            Mutable contiguous 2D float scalar field supporting binary and smooth SDF brush stamping with zero allocations.
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.SampleWidth">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.SampleHeight">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.CellWidth">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.CellHeight">
+            <inheritdoc />
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.Values">
+            <summary>
+            Read-only contiguous span of scalar samples in row-major order (<c>sampleY * SampleWidth + sampleX</c>).
+            </summary>
+        </member>
+        <member name="P:Reromanlee.MarchingSquares.Fields.ScalarField2D.MutableValues">
+            <summary>
+            Writable contiguous span of scalar samples in row-major order.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.#ctor(System.Int32,System.Int32,System.Single)">
+            <summary>
+            Creates a contiguous 2D scalar field with the requested vertex sample dimensions.
+            </summary>
+            <param name="sampleWidth">Number of sample columns along X (at least 2).</param>
+            <param name="sampleHeight">Number of sample rows along Y (at least 2).</param>
+            <param name="initialValue">Initial scalar value written to every sample.</param>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.GetValue(System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.SetValue(System.Int32,System.Int32,System.Single)">
+            <summary>
+            Sets the scalar value at (<paramref name="sampleX"/>, <paramref name="sampleY"/>).
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.Clear(System.Single)">
+            <summary>
+            Fills every sample in the field with <paramref name="fillValue"/>.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.FillFbmNoise(System.Int32,System.Single,System.Int32,System.Single,System.Single,System.Single,System.Single)">
+            <summary>
+            Populates the field with deterministic 2D FBM gradient noise in-place.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.FillWorleyNoise(System.Int32,System.Single,System.Single,System.Boolean,System.Single)">
+            <summary>
+            Populates the field with deterministic 2D Worley cellular noise in-place.
+            </summary>
+        </member>
+        <member name="M:Reromanlee.MarchingSquares.Fields.ScalarField2D.ApplyBrush(System.Single,System.Single,System.Single,System.Single,Reromanlee.MarchingSquares.Contracts.BrushShape,Reromanlee.MarchingSquares.Contracts.BrushMode,System.Single,System.Int32@,System.Int32@,System.Int32@,System.Int32@)">
+            <summary>
+            Stamps a binary or smooth SDF brush at (<paramref name="centerSampleX"/>, <paramref name="centerSampleY"/>).
+            </summary>
+            <returns>True when at least one scalar sample changed value.</returns>
+        </member>
+    </members>
+</doc>
