@@ -1,8 +1,8 @@
 using System;
-using Reromanlee.MarchingSquares.Common;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Common;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Extraction
+namespace reromanlee.MarchingSquares.Extraction
 {
     /// <summary>
     /// Zero-allocation 1D iso-contour polyline extractor stitching closed loops and open chains in O(cells) time.
@@ -114,12 +114,17 @@ namespace Reromanlee.MarchingSquares.Extraction
             float isoLevel = options.IsoLevel;
             bool interpolate = options.UseLinearInterpolation;
             SaddleDisambiguationMode saddleMode = options.SaddleMode;
+            float vertexJitter = options.VertexJitter;
+            int jitterSeed = options.JitterSeed;
+
+            int fieldSampleWidth = field.SampleWidth;
+            int fieldSampleHeight = field.SampleHeight;
+            float invFieldWidth = 1.0f / field.CellWidth;
+            float invFieldHeight = 1.0f / field.CellHeight;
 
             for (int localY = 0; localY < regionCellHeight; localY++)
             {
                 int cellY = startCellY + localY;
-                float y0 = originY + cellY * cellSize;
-                float y1 = y0 + cellSize;
 
                 for (int localX = 0; localX < regionCellWidth; localX++)
                 {
@@ -136,8 +141,22 @@ namespace Reromanlee.MarchingSquares.Extraction
                         continue;
                     }
 
-                    float x0 = originX + cellX * cellSize;
-                    float x1 = x0 + cellSize;
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX, cellY, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float blX, out float blY, out _, out _);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX + 1, cellY, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float brX, out float brY, out _, out _);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX + 1, cellY + 1, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float trX, out float trY, out _, out _);
+                    MarchingSquaresTables.EvaluateSamplePosition(
+                        cellX, cellY + 1, fieldSampleWidth, fieldSampleHeight,
+                        originX, originY, cellSize, invFieldWidth, invFieldHeight, vertexJitter, jitterSeed,
+                        out float tlX, out float tlY, out _, out _);
 
                     for (int segmentOffset = 0; segmentOffset < segments.Length; segmentOffset += 2)
                     {
@@ -147,8 +166,10 @@ namespace Reromanlee.MarchingSquares.Extraction
                         int startEdgeId = ResolveEdgeId(startEdgeCode, localX, localY, localSampleWidth, regionCellWidth, horizontalEdgeCount);
                         int endEdgeId = ResolveEdgeId(endEdgeCode, localX, localY, localSampleWidth, regionCellWidth, horizontalEdgeCount);
 
-                        ContourPoint2D startPoint = EvaluateEdgePoint(startEdgeCode, x0, x1, y0, y1, bl, br, tr, tl, isoLevel, interpolate);
-                        ContourPoint2D endPoint = EvaluateEdgePoint(endEdgeCode, x0, x1, y0, y1, bl, br, tr, tl, isoLevel, interpolate);
+                        ContourPoint2D startPoint = EvaluateEdgePoint(
+                            startEdgeCode, blX, blY, brX, brY, trX, trY, tlX, tlY, bl, br, tr, tl, isoLevel, interpolate);
+                        ContourPoint2D endPoint = EvaluateEdgePoint(
+                            endEdgeCode, blX, blY, brX, brY, trX, trY, tlX, tlY, bl, br, tr, tl, isoLevel, interpolate);
 
                         buffer.RegisterDirectedSegment(startEdgeId, startPoint, endEdgeId, endPoint);
                     }
@@ -183,14 +204,11 @@ namespace Reromanlee.MarchingSquares.Extraction
 
         private static ContourPoint2D EvaluateEdgePoint(
             int edgeCode,
-            float x0,
-            float x1,
-            float y0,
-            float y1,
-            float bl,
-            float br,
-            float tr,
-            float tl,
+            float blX, float blY,
+            float brX, float brY,
+            float trX, float trY,
+            float tlX, float tlY,
+            float bl, float br, float tr, float tl,
             float isoLevel,
             bool interpolate)
         {
@@ -199,22 +217,22 @@ namespace Reromanlee.MarchingSquares.Extraction
                 case 4:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(bl, br, isoLevel, interpolate);
-                    return new ContourPoint2D(x0 + (x1 - x0) * t, y0);
+                    return new ContourPoint2D(blX + (brX - blX) * t, blY + (brY - blY) * t);
                 }
                 case 5:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(br, tr, isoLevel, interpolate);
-                    return new ContourPoint2D(x1, y0 + (y1 - y0) * t);
+                    return new ContourPoint2D(brX + (trX - brX) * t, brY + (trY - brY) * t);
                 }
                 case 6:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(tl, tr, isoLevel, interpolate);
-                    return new ContourPoint2D(x0 + (x1 - x0) * t, y1);
+                    return new ContourPoint2D(tlX + (trX - tlX) * t, tlY + (trY - tlY) * t);
                 }
                 case 7:
                 {
                     float t = MarchingSquaresTables.ComputeEdgeParameter(bl, tl, isoLevel, interpolate);
-                    return new ContourPoint2D(x0, y0 + (y1 - y0) * t);
+                    return new ContourPoint2D(blX + (tlX - blX) * t, blY + (tlY - blY) * t);
                 }
                 default:
                     throw new ArgumentOutOfRangeException(nameof(edgeCode), "Contour edge code must be 4..7.");

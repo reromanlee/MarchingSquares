@@ -1,9 +1,9 @@
 using System;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
 
-namespace Reromanlee.MarchingSquares.Chunking
+namespace reromanlee.MarchingSquares.Chunking
 {
     /// <summary>
     /// Callback invoked once per dirty chunk after incremental mesh and optional contour extraction completes.

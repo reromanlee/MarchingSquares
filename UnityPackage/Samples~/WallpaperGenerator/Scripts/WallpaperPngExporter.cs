@@ -1,8 +1,8 @@
 using System;
-using Reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.Platform;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
+namespace reromanlee.MarchingSquares.Samples.WallpaperGenerator
 {
     /// <summary>
     /// Standard 16:9 PNG wallpaper export resolutions.

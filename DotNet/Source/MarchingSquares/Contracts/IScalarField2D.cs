@@ -1,4 +1,4 @@
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Read-only two-dimensional scalar field sampled at integer grid vertices.

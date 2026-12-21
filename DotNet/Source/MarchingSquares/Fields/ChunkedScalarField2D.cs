@@ -1,7 +1,7 @@
 using System;
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Fields
+namespace reromanlee.MarchingSquares.Fields
 {
     /// <summary>
     /// Chunk-partitioned 2D scalar field backed by a single contiguous sample buffer for seam-free incremental updates.

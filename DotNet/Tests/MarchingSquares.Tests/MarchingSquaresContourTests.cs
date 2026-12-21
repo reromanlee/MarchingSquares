@@ -1,10 +1,10 @@
 using System;
 using NUnit.Framework;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
 
-namespace Reromanlee.MarchingSquares.Tests
+namespace reromanlee.MarchingSquares.Tests
 {
     [TestFixture]
     internal sealed class MarchingSquaresContourTests

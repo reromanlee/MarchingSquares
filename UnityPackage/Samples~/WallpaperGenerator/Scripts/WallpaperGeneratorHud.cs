@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
+namespace reromanlee.MarchingSquares.Samples.WallpaperGenerator
 {
     /// <summary>
     /// Programmatic UI Toolkit HUD for WallpaperGenerator with collapsible panel, crisp typography, and PNG export controls.
@@ -25,6 +25,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
         private DropdownField _resolutionDropdown;
         private SliderInt _bandSlider;
         private SliderInt _gridSlider;
+        private Slider _jitterSlider;
         private Slider _frequencySlider;
         private Slider _contrastSlider;
         private Toggle _contourToggle;
@@ -164,7 +165,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                 }
             });
 
-            _gridSlider = AddIntSlider(_panelBody, "Grid Rows", 8, 90, 16, value =>
+            _gridSlider = AddIntSlider(_panelBody, "Grid Rows", 4, 90, 7, value =>
             {
                 if (!_isSyncingUi && _controller != null)
                 {
@@ -172,7 +173,15 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                 }
             });
 
-            _frequencySlider = AddFloatSlider(_panelBody, "Noise Scale", 0.8f, 6.0f, 2.1f, value =>
+            _jitterSlider = AddFloatSlider(_panelBody, "Vertex Jitter", 0.0f, 0.34f, 0.34f, value =>
+            {
+                if (!_isSyncingUi && _controller != null)
+                {
+                    _controller.VertexJitter = value;
+                }
+            });
+
+            _frequencySlider = AddFloatSlider(_panelBody, "Noise Scale", 0.8f, 6.0f, 1.45f, value =>
             {
                 if (!_isSyncingUi && _controller != null)
                 {
@@ -180,7 +189,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                 }
             });
 
-            _contrastSlider = AddFloatSlider(_panelBody, "Facet Contrast", 0.0f, 0.25f, 0.085f, value =>
+            _contrastSlider = AddFloatSlider(_panelBody, "Facet Contrast", 0.0f, 0.25f, 0.024f, value =>
             {
                 if (!_isSyncingUi && _controller != null)
                 {
@@ -268,6 +277,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                 _paletteDropdown.index = (int)_controller.PaletteId;
                 _bandSlider.value = _controller.BandCount;
                 _gridSlider.value = _controller.VerticalCellCount;
+                _jitterSlider.value = _controller.VertexJitter;
                 _frequencySlider.value = _controller.NoiseFrequency;
                 _contrastSlider.value = _controller.FacetContrast;
                 _contourToggle.value = _controller.ShowContours;

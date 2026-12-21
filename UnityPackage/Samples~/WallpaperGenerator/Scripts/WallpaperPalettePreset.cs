@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
+namespace reromanlee.MarchingSquares.Samples.WallpaperGenerator
 {
     /// <summary>
     /// Built-in color palette themes for the layered Marching Squares wallpaper generator.

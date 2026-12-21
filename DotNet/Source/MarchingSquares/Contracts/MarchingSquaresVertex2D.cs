@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Compact 2D Marching Squares mesh vertex carrying world position, normalized UV coordinates, layer, and facet ID.

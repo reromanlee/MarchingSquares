@@ -1,13 +1,13 @@
 using System;
-using Reromanlee.MarchingSquares.Components;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
-using Reromanlee.MarchingSquares.Platform;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Components;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
+namespace reromanlee.MarchingSquares.Samples.WallpaperGenerator
 {
     /// <summary>
     /// Visual rendering preset for the Marching Squares wallpaper generator.
@@ -42,9 +42,10 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
         [SerializeField] private WallpaperPaletteId _paletteId = WallpaperPaletteId.CrimsonDusk;
         [SerializeField] private int _seed = 2026;
         [SerializeField] private int _bandCount = 8;
-        [SerializeField] private int _verticalCellCount = 16;
-        [SerializeField] private float _noiseFrequency = 1.85f;
-        [SerializeField] private float _facetContrast = 0.038f;
+        [SerializeField] private int _verticalCellCount = 7;
+        [SerializeField] private float _noiseFrequency = 1.45f;
+        [SerializeField] private float _vertexJitter = 0.34f;
+        [SerializeField] private float _facetContrast = 0.024f;
         [SerializeField] private bool _showContours = false;
         [SerializeField] private float _contourHalfWidth = 0.018f;
 
@@ -85,10 +86,13 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                     _styleMode = value;
                     if (_styleMode == WallpaperStyleMode.LowPolyFaceted)
                     {
-                        _verticalCellCount = Mathf.Clamp(_verticalCellCount, 10, 32);
-                        if (_verticalCellCount > 24)
+                        if (_verticalCellCount > 18)
                         {
-                            _verticalCellCount = 16;
+                            _verticalCellCount = 7;
+                        }
+                        if (_vertexJitter <= 0.01f)
+                        {
+                            _vertexJitter = 0.34f;
                         }
                         _showContours = false;
                     }
@@ -98,6 +102,7 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                         {
                             _verticalCellCount = 54;
                         }
+                        _vertexJitter = 0.0f;
                         _showContours = true;
                     }
 
@@ -164,10 +169,24 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
             get { return _verticalCellCount; }
             set
             {
-                int clamped = Mathf.Clamp(value, 8, 90);
+                int clamped = Mathf.Clamp(value, 4, 90);
                 if (_verticalCellCount != clamped)
                 {
                     _verticalCellCount = clamped;
+                    Regenerate();
+                }
+            }
+        }
+
+        public float VertexJitter
+        {
+            get { return _vertexJitter; }
+            set
+            {
+                float clamped = Mathf.Clamp(value, 0.0f, MarchingSquaresOptions.MaxSafeVertexJitter);
+                if (Mathf.Abs(_vertexJitter - clamped) > 1e-4f)
+                {
+                    _vertexJitter = clamped;
                     Regenerate();
                 }
             }
@@ -249,8 +268,8 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
         {
             EnsureSceneObjects();
 
-            int cellsY = Mathf.Clamp(_verticalCellCount, 8, 90);
-            int cellsX = Mathf.Max(8, Mathf.CeilToInt(cellsY * (WorldWidth / WorldHeight)));
+            int cellsY = Mathf.Clamp(_verticalCellCount, 4, 90);
+            int cellsX = Mathf.Max(6, Mathf.CeilToInt(cellsY * (WorldWidth / WorldHeight)));
             int sampleWidth = cellsX + 1;
             int sampleHeight = cellsY + 1;
 
@@ -314,7 +333,9 @@ namespace Reromanlee.MarchingSquares.Samples.WallpaperGenerator
                 saddleMode: SaddleDisambiguationMode.AsymptoticDecider,
                 shadingMode: flatShading ? MeshShadingMode.FlatPerTriangle : MeshShadingMode.IndexedSharedVertices,
                 positionZ: 0.0f,
-                layerIndex: 0);
+                layerIndex: 0,
+                vertexJitter: Mathf.Clamp(_vertexJitter, 0.0f, MarchingSquaresOptions.MaxSafeVertexJitter),
+                jitterSeed: _seed);
 
             MarchingSquaresMesher.ExtractLayeredBands(_scalarField, _bands, baseOptions, _meshBuffer);
 

@@ -5,16 +5,16 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using NUnit.Framework;
-using Reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Extraction;
 
-namespace Reromanlee.MarchingSquares.Tests.Packaging
+namespace reromanlee.MarchingSquares.Tests.Packaging
 {
     [TestFixture]
     internal sealed class UnityPluginTests
     {
         private const string FingerprintKey = "SourceFingerprint";
-        private const string PluginFileName = "Reromanlee.MarchingSquares.dll";
-        private const string DocumentationFileName = "Reromanlee.MarchingSquares.xml";
+        private const string PluginFileName = "reromanlee.MarchingSquares.dll";
+        private const string DocumentationFileName = "reromanlee.MarchingSquares.xml";
         private const string RepositoryPrefix = "/MarchingSquares/";
         private const string UpdateCommand = "dotnet build DotNet/MarchingSquares.sln --configuration Release";
         private static readonly Guid SourceLinkKind = new Guid("CC110556-A091-4D38-9FEC-25AB9A351A6A");

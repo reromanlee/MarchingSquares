@@ -1,6 +1,6 @@
-using Reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Contracts;
 
-namespace Reromanlee.MarchingSquares.Common
+namespace reromanlee.MarchingSquares.Common
 {
     /// <summary>
     /// Static 16-case (plus 2 connected saddle configurations) Marching Squares lookup tables.
@@ -186,6 +186,92 @@ namespace Reromanlee.MarchingSquares.Common
             }
 
             return t;
+        }
+
+        /// <summary>
+        /// Computes deterministic world and normalized UV coordinates for scalar lattice vertex (sampleX, sampleY),
+        /// applying disk-clamped 2D jitter when vertexJitter &gt; 0 while pinning outer field boundaries.
+        /// </summary>
+        public static void EvaluateSamplePosition(
+            int sampleX,
+            int sampleY,
+            int sampleWidth,
+            int sampleHeight,
+            float originX,
+            float originY,
+            float cellSize,
+            float invFieldWidth,
+            float invFieldHeight,
+            float vertexJitter,
+            int jitterSeed,
+            out float worldX,
+            out float worldY,
+            out float normU,
+            out float normV)
+        {
+            float gridX = sampleX;
+            float gridY = sampleY;
+
+            if (vertexJitter > 0.0f)
+            {
+                bool pinX = sampleX == 0 || sampleX == sampleWidth - 1;
+                bool pinY = sampleY == 0 || sampleY == sampleHeight - 1;
+                if (!pinX || !pinY)
+                {
+                    uint hash = HashSample(sampleX, sampleY, jitterSeed);
+                    float angle = ((hash & 0xFFFFu) / 65536.0f) * 6.283185307f;
+                    float radialUnit = (float)System.Math.Sqrt(((hash >> 16) & 0xFFFFu) / 65535.0f);
+                    float radius = (0.35f + 0.65f * radialUnit) * vertexJitter;
+
+                    if (!pinX)
+                    {
+                        gridX += (float)System.Math.Cos(angle) * radius;
+                    }
+
+                    if (!pinY)
+                    {
+                        gridY += (float)System.Math.Sin(angle) * radius;
+                    }
+                }
+            }
+
+            worldX = originX + gridX * cellSize;
+            worldY = originY + gridY * cellSize;
+            normU = Clamp01(gridX * invFieldWidth);
+            normV = Clamp01(gridY * invFieldHeight);
+        }
+
+        private static uint HashSample(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)seed ^ 0x9E3779B9u;
+                h ^= (uint)x * 0x85EBCA6Bu;
+                h = (h << 13) | (h >> 19);
+                h = h * 5u + 0xE6546B64u;
+                h ^= (uint)y * 0xC2B2AE35u;
+                h ^= h >> 16;
+                h *= 0x85EBCA6Bu;
+                h ^= h >> 13;
+                h *= 0xC2B2AE35u;
+                h ^= h >> 16;
+                return h;
+            }
+        }
+
+        private static float Clamp01(float value)
+        {
+            if (value < 0.0f)
+            {
+                return 0.0f;
+            }
+
+            if (value > 1.0f)
+            {
+                return 1.0f;
+            }
+
+            return value;
         }
 
         private static bool IsSaddleConnected(

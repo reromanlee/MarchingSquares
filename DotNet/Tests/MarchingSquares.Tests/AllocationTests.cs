@@ -1,11 +1,11 @@
 using System;
 using NUnit.Framework;
-using Reromanlee.MarchingSquares.Chunking;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Chunking;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
 
-namespace Reromanlee.MarchingSquares.Tests
+namespace reromanlee.MarchingSquares.Tests
 {
     [TestFixture]
     internal sealed class AllocationTests
@@ -26,7 +26,10 @@ namespace Reromanlee.MarchingSquares.Tests
             };
 
             MarchingSquaresOptions indexedOptions = MarchingSquaresOptions.Default;
-            MarchingSquaresOptions flatOptions = new MarchingSquaresOptions(shadingMode: MeshShadingMode.FlatPerTriangle);
+            MarchingSquaresOptions flatOptions = new MarchingSquaresOptions(
+                shadingMode: MeshShadingMode.FlatPerTriangle,
+                vertexJitter: MarchingSquaresOptions.MaxSafeVertexJitter,
+                jitterSeed: 2026);
 
             int observedTriangles = 0;
             ChunkExtractedHandler handler = (coord, mesh, contours) =>

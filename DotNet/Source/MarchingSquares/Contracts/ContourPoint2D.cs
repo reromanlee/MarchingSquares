@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Two-dimensional point along an extracted iso-contour polyline.

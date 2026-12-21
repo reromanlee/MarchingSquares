@@ -1,6 +1,6 @@
 using System;
 
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Integer coordinate identifying one chunk inside a chunked scalar field.

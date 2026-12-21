@@ -1,4 +1,4 @@
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
     /// Brush footprint geometry for stamping values into a scalar field.

@@ -1,14 +1,19 @@
 using System;
 
-namespace Reromanlee.MarchingSquares.Contracts
+namespace reromanlee.MarchingSquares.Contracts
 {
     /// <summary>
-    /// Immutable extraction parameters controlling iso-threshold, world transform, interpolation, and shading.
+    /// Immutable extraction parameters controlling iso-threshold, world transform, interpolation, jitter, and shading.
     /// </summary>
     public readonly struct MarchingSquaresOptions
     {
         /// <summary>
-        /// Default extraction configuration (iso-level 0.5, unit cells, linear interpolation, asymptotic decider).
+        /// Maximum disk-clamped lattice vertex jitter fraction (&lt; sqrt(2)/4) guaranteeing 100% strictly convex quads.
+        /// </summary>
+        public const float MaxSafeVertexJitter = 0.34f;
+
+        /// <summary>
+        /// Default extraction configuration (iso-level 0.5, unit cells, linear interpolation, asymptotic decider, zero jitter).
         /// </summary>
         public static MarchingSquaresOptions Default
         {
@@ -23,7 +28,9 @@ namespace Reromanlee.MarchingSquares.Contracts
                     saddleMode: SaddleDisambiguationMode.AsymptoticDecider,
                     shadingMode: MeshShadingMode.IndexedSharedVertices,
                     positionZ: 0.0f,
-                    layerIndex: 0);
+                    layerIndex: 0,
+                    vertexJitter: 0.0f,
+                    jitterSeed: 0);
             }
         }
 
@@ -73,6 +80,17 @@ namespace Reromanlee.MarchingSquares.Contracts
         public int LayerIndex { get; }
 
         /// <summary>
+        /// Optional deterministic 2D disk-clamped vertex displacement radius in cell-size fractions [0, 0.34].
+        /// Perimeter coordinates remain pinned along outer field boundaries so viewport edges stay straight.
+        /// </summary>
+        public float VertexJitter { get; }
+
+        /// <summary>
+        /// Deterministic hash seed controlling lattice vertex jitter offsets when <see cref="VertexJitter"/> &gt; 0.
+        /// </summary>
+        public int JitterSeed { get; }
+
+        /// <summary>
         /// Creates a validated extraction options structure.
         /// </summary>
         public MarchingSquaresOptions(
@@ -84,7 +102,9 @@ namespace Reromanlee.MarchingSquares.Contracts
             SaddleDisambiguationMode saddleMode = SaddleDisambiguationMode.AsymptoticDecider,
             MeshShadingMode shadingMode = MeshShadingMode.IndexedSharedVertices,
             float positionZ = 0.0f,
-            int layerIndex = 0)
+            int layerIndex = 0,
+            float vertexJitter = 0.0f,
+            int jitterSeed = 0)
         {
             if (float.IsNaN(isoLevel) || float.IsInfinity(isoLevel))
             {
@@ -96,6 +116,11 @@ namespace Reromanlee.MarchingSquares.Contracts
                 throw new ArgumentOutOfRangeException(nameof(cellSize), "CellSize must be finite and greater than zero.");
             }
 
+            if (float.IsNaN(vertexJitter) || float.IsInfinity(vertexJitter) || vertexJitter < 0.0f || vertexJitter > MaxSafeVertexJitter)
+            {
+                throw new ArgumentOutOfRangeException(nameof(vertexJitter), "VertexJitter must lie within [0, 0.34] to preserve strict cell convexity.");
+            }
+
             IsoLevel = isoLevel;
             CellSize = cellSize;
             OriginX = originX;
@@ -105,6 +130,8 @@ namespace Reromanlee.MarchingSquares.Contracts
             ShadingMode = shadingMode;
             PositionZ = positionZ;
             LayerIndex = layerIndex;
+            VertexJitter = vertexJitter;
+            JitterSeed = jitterSeed;
         }
 
         /// <summary>
@@ -121,7 +148,9 @@ namespace Reromanlee.MarchingSquares.Contracts
                 SaddleMode,
                 ShadingMode,
                 positionZ,
-                layerIndex);
+                layerIndex,
+                VertexJitter,
+                JitterSeed);
         }
     }
 }
