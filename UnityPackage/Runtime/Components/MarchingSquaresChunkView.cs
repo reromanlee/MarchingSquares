@@ -1,11 +1,11 @@
 using System;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Platform;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Components
+namespace reromanlee.MarchingSquares.Components
 {
     /// <summary>
     /// Manages a fixed grid of child chunk meshes for incremental Marching Squares rendering with deterministic cleanup.

@@ -1,18 +1,21 @@
 {
-    "name": "Reromanlee.MarchingSquares.Tests.Runtime",
-    "rootNamespace": "Reromanlee.MarchingSquares.Tests",
+    "name": "reromanlee.MarchingSquares.Tests.Editor",
+    "rootNamespace": "reromanlee.MarchingSquares.Tests",
     "references": [
-        "Reromanlee.MarchingSquares.Unity",
+        "reromanlee.MarchingSquares.Unity",
+        "reromanlee.MarchingSquares.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
-    "includePlatforms": [],
+    "includePlatforms": [
+        "Editor"
+    ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Reromanlee.MarchingSquares.dll"
+        "reromanlee.MarchingSquares.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

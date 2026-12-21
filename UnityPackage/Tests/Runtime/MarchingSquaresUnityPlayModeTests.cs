@@ -1,16 +1,16 @@
 using System.Collections;
 using NUnit.Framework;
-using Reromanlee.MarchingSquares.Chunking;
-using Reromanlee.MarchingSquares.Components;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
-using Reromanlee.MarchingSquares.Platform;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Chunking;
+using reromanlee.MarchingSquares.Components;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Reromanlee.MarchingSquares.Tests
+namespace reromanlee.MarchingSquares.Tests
 {
     public sealed class MarchingSquaresUnityPlayModeTests
     {

@@ -1,12 +1,10 @@
 {
-    "name": "Reromanlee.MarchingSquares.Editor",
-    "rootNamespace": "Reromanlee.MarchingSquares.Editor",
+    "name": "reromanlee.MarchingSquares.Samples.VoxelCanvas",
+    "rootNamespace": "reromanlee.MarchingSquares.Samples.VoxelCanvas",
     "references": [
-        "Reromanlee.MarchingSquares.Unity"
+        "reromanlee.MarchingSquares.Unity"
     ],
-    "includePlatforms": [
-        "Editor"
-    ],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Platform;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Components
+namespace reromanlee.MarchingSquares.Components
 {
     /// <summary>
     /// Synchronizes a pooled set of Unity <see cref="EdgeCollider2D"/> components from stitched Marching Squares contours.

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Reromanlee.MarchingSquares.Chunking;
-using Reromanlee.MarchingSquares.Components;
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
-using Reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.Chunking;
+using reromanlee.MarchingSquares.Components;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Platform;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Samples.VoxelCanvas
+namespace reromanlee.MarchingSquares.Samples.VoxelCanvas
 {
     /// <summary>
     /// Interactive 2D chunked voxel and scalar field painting showcase demonstrating incremental Marching Squares remeshing.

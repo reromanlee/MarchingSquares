@@ -1,6 +1,6 @@
 {
-    "name": "Reromanlee.MarchingSquares.Unity",
-    "rootNamespace": "Reromanlee.MarchingSquares",
+    "name": "reromanlee.MarchingSquares.Unity",
+    "rootNamespace": "reromanlee.MarchingSquares",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

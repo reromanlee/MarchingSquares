@@ -138,5 +138,5 @@ jobs:
           unityVersion: ${{ matrix.unityVersion }}
           targetPlatform: ${{ matrix.targetPlatform }}
           projectPath: UnityProject
-          buildMethod: Reromanlee.MarchingSquares.ContinuousIntegration.PlayerBuild.Build
+          buildMethod: reromanlee.MarchingSquares.ContinuousIntegration.PlayerBuild.Build
           versioning: None

@@ -1,8 +1,8 @@
-using Reromanlee.MarchingSquares.Components;
+using reromanlee.MarchingSquares.Components;
 using UnityEditor;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.Editor
+namespace reromanlee.MarchingSquares.Editor
 {
     /// <summary>
     /// Editor creation helpers for adding Marching Squares runtime components to scenes.
