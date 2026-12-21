@@ -20,7 +20,7 @@ Four workflows in `.github/workflows` verify the standalone `.NET` core across o
 
 1. Checks whether `secrets.UNITY_LICENSE` is configured; when absent, logs a `::notice::` and skips remote Unity Editor jobs without failing pull requests.
 2. On pushes to `main`, looks up an unexpired `passed-files-<tree>` artifact for the exact commit tree SHA and skips redundant Unity reruns after a squash merge whose tree already passed on the pull request.
-3. Executes EditMode and PlayMode tests on Unity `2022.3.62f3` and `6000.0.85f1`, fails on any `warning CS` inside `UnityPackage/`, and builds sample players for `WebGL` and `StandaloneLinux64` via `Reromanlee.MarchingSquares.ContinuousIntegration.PlayerBuild.Build`.
+3. Executes EditMode and PlayMode tests on Unity `2022.3.62f3` and `6000.0.85f1`, fails on any `warning CS` inside `UnityPackage/`, and builds sample players for `WebGL` and `StandaloneLinux64` via `reromanlee.MarchingSquares.ContinuousIntegration.PlayerBuild.Build`.
 
 ### Collision-safe storage cleanup (`cleanup.yml`)
 

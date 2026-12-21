@@ -35,7 +35,7 @@
   <!-- Dashed container for DotNet netstandard2.1 plugin -->
   <rect x="408" y="164" width="376" height="404" rx="12" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.25" stroke-dasharray="6 4" />
   <rect x="468" y="152" width="256" height="24" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.25" />
-  <text x="596" y="168" text-anchor="middle" class="mono pill-text" fill="#475569">Reromanlee.MarchingSquares.dll</text>
+  <text x="596" y="168" text-anchor="middle" class="mono pill-text" fill="#475569">reromanlee.MarchingSquares.dll</text>
 
   <!-- Connectors drawn after dashed scope and before solid cards -->
   <path d="M 336 232 C 378 232, 378 244, 420 244" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)" />

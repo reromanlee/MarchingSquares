@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Reromanlee.MarchingSquares.ContinuousIntegration
+namespace reromanlee.MarchingSquares.ContinuousIntegration
 {
     /// <summary>
     /// Deterministic Editor capture rig exporting 2x-supersampled stills from mounted Samples~ scenes.
@@ -13,6 +13,79 @@ namespace Reromanlee.MarchingSquares.ContinuousIntegration
     /// </summary>
     public static class SampleCapture
     {
+        public static void CaptureCoverCandidates()
+        {
+            string outputDir = ReadCommandLineValue("-captureOutputDir");
+            Directory.CreateDirectory(outputDir);
+
+            const string scenePath = "Assets/Samples/WallpaperGenerator/Scenes/WallpaperGenerator.unity";
+            if (!File.Exists(scenePath))
+            {
+                throw new FileNotFoundException("Copy UnityPackage/Samples~ to UnityProject/Assets/Samples first.", scenePath);
+            }
+
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+
+            Type controllerType = ResolveType(
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperGeneratorController",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+            Type exporterType = ResolveType(
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPngExporter",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+            Type styleEnum = ResolveType(
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperStyleMode",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+            Type noiseEnum = ResolveType(
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperNoiseKind",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+            Type paletteEnum = ResolveType(
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPaletteId",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+
+            UnityEngine.Object controller = UnityEngine.Object.FindFirstObjectByType(controllerType);
+            Camera camera = (Camera)controllerType.GetProperty("WallpaperCamera").GetValue(controller);
+            MethodInfo regenerate = controllerType.GetMethod("Regenerate");
+            MethodInfo capturePng = exporterType.GetMethod("CaptureCameraToPngBytes");
+
+            // Candidate 1: Bold Crystal 7-Row (closest polygon scale to reference, max convex-safe 0.34 jitter)
+            SetProp(controller, controllerType, "StyleMode", Enum.Parse(styleEnum, "LowPolyFaceted"));
+            SetProp(controller, controllerType, "NoiseKind", Enum.Parse(noiseEnum, "FbmSimplex"));
+            SetProp(controller, controllerType, "PaletteId", Enum.Parse(paletteEnum, "CrimsonDusk"));
+            SetProp(controller, controllerType, "Seed", 2026);
+            SetProp(controller, controllerType, "BandCount", 8);
+            SetProp(controller, controllerType, "VerticalCellCount", 7);
+            SetProp(controller, controllerType, "VertexJitter", 0.34f);
+            SetProp(controller, controllerType, "NoiseFrequency", 1.45f);
+            SetProp(controller, controllerType, "FacetContrast", 0.024f);
+            SetProp(controller, controllerType, "ShowContours", false);
+            regenerate.Invoke(controller, null);
+            WritePng(capturePng, camera, 2560, 1440, Path.Combine(outputDir, "candidate-1-2x.png"));
+
+            // Candidate 2: Layered Strata 9-Row (richer Marching Squares wave definition + irregular crystal facets)
+            SetProp(controller, controllerType, "Seed", 4048);
+            SetProp(controller, controllerType, "BandCount", 9);
+            SetProp(controller, controllerType, "VerticalCellCount", 9);
+            SetProp(controller, controllerType, "VertexJitter", 0.33f);
+            SetProp(controller, controllerType, "NoiseFrequency", 1.65f);
+            SetProp(controller, controllerType, "FacetContrast", 0.028f);
+            SetProp(controller, controllerType, "ShowContours", false);
+            regenerate.Invoke(controller, null);
+            WritePng(capturePng, camera, 2560, 1440, Path.Combine(outputDir, "candidate-2-2x.png"));
+
+            // Candidate 3: Faceted + Crisp 1D Contour Ridges 8-Row (highlights Marching Squares iso-boundaries over facets)
+            SetProp(controller, controllerType, "Seed", 7721);
+            SetProp(controller, controllerType, "BandCount", 8);
+            SetProp(controller, controllerType, "VerticalCellCount", 8);
+            SetProp(controller, controllerType, "VertexJitter", 0.33f);
+            SetProp(controller, controllerType, "NoiseFrequency", 1.55f);
+            SetProp(controller, controllerType, "FacetContrast", 0.024f);
+            SetProp(controller, controllerType, "ShowContours", true);
+            regenerate.Invoke(controller, null);
+            WritePng(capturePng, camera, 2560, 1440, Path.Combine(outputDir, "candidate-3-2x.png"));
+
+            Debug.Log("COVER_CANDIDATES_OK: " + outputDir);
+        }
+
         public static void CaptureShowcaseStills()
         {
             string outputDir = ReadCommandLineValue("-captureOutputDir");
@@ -34,35 +107,36 @@ namespace Reromanlee.MarchingSquares.ContinuousIntegration
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
             Type controllerType = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperGeneratorController",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperGeneratorController",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
             Type exporterType = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPngExporter",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPngExporter",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
             Type styleEnum = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperStyleMode",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperStyleMode",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
             Type noiseEnum = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperNoiseKind",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperNoiseKind",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
             Type paletteEnum = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPaletteId",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPaletteId",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
 
             UnityEngine.Object controller = UnityEngine.Object.FindFirstObjectByType(controllerType);
             Camera camera = (Camera)controllerType.GetProperty("WallpaperCamera").GetValue(controller);
             MethodInfo regenerate = controllerType.GetMethod("Regenerate");
             MethodInfo capturePng = exporterType.GetMethod("CaptureCameraToPngBytes");
 
-            // 1. 16:9 2x Hero: LowPoly Faceted Crimson Dusk (2560x1440)
+            // 1. 16:9 2x Hero: Close-up LowPoly Faceted Crimson Dusk (2560x1440)
             SetProp(controller, controllerType, "StyleMode", Enum.Parse(styleEnum, "LowPolyFaceted"));
             SetProp(controller, controllerType, "NoiseKind", Enum.Parse(noiseEnum, "FbmSimplex"));
             SetProp(controller, controllerType, "PaletteId", Enum.Parse(paletteEnum, "CrimsonDusk"));
             SetProp(controller, controllerType, "Seed", 2026);
-            SetProp(controller, controllerType, "BandCount", 9);
-            SetProp(controller, controllerType, "VerticalCellCount", 15);
-            SetProp(controller, controllerType, "NoiseFrequency", 1.75f);
-            SetProp(controller, controllerType, "FacetContrast", 0.036f);
+            SetProp(controller, controllerType, "BandCount", 8);
+            SetProp(controller, controllerType, "VerticalCellCount", 7);
+            SetProp(controller, controllerType, "VertexJitter", 0.34f);
+            SetProp(controller, controllerType, "NoiseFrequency", 1.45f);
+            SetProp(controller, controllerType, "FacetContrast", 0.024f);
             SetProp(controller, controllerType, "ShowContours", false);
             regenerate.Invoke(controller, null);
             WritePng(capturePng, camera, 2560, 1440, Path.Combine(outputDir, "hero-lowpoly-crimson-2x.png"));
@@ -74,21 +148,23 @@ namespace Reromanlee.MarchingSquares.ContinuousIntegration
             SetProp(controller, controllerType, "Seed", 4092);
             SetProp(controller, controllerType, "BandCount", 10);
             SetProp(controller, controllerType, "VerticalCellCount", 60);
+            SetProp(controller, controllerType, "VertexJitter", 0.0f);
             SetProp(controller, controllerType, "NoiseFrequency", 2.4f);
             SetProp(controller, controllerType, "FacetContrast", 0.0f);
             SetProp(controller, controllerType, "ShowContours", true);
             regenerate.Invoke(controller, null);
             WritePng(capturePng, camera, 1600, 1200, Path.Combine(outputDir, "tile-topo-ocean-2x.png"));
 
-            // 3. 4:3 2x Collage Tile 2: Worley Cellular LowPoly Topo Emerald (1600x1200)
+            // 3. 4:3 2x Collage Tile 2: Jittered Worley Cellular LowPoly Topo Emerald (1600x1200)
             SetProp(controller, controllerType, "StyleMode", Enum.Parse(styleEnum, "LowPolyFaceted"));
             SetProp(controller, controllerType, "NoiseKind", Enum.Parse(noiseEnum, "WorleyCellular"));
             SetProp(controller, controllerType, "PaletteId", Enum.Parse(paletteEnum, "TopoEmerald"));
             SetProp(controller, controllerType, "Seed", 7319);
             SetProp(controller, controllerType, "BandCount", 8);
-            SetProp(controller, controllerType, "VerticalCellCount", 18);
-            SetProp(controller, controllerType, "NoiseFrequency", 2.3f);
-            SetProp(controller, controllerType, "FacetContrast", 0.042f);
+            SetProp(controller, controllerType, "VerticalCellCount", 10);
+            SetProp(controller, controllerType, "VertexJitter", 0.32f);
+            SetProp(controller, controllerType, "NoiseFrequency", 2.1f);
+            SetProp(controller, controllerType, "FacetContrast", 0.028f);
             SetProp(controller, controllerType, "ShowContours", false);
             regenerate.Invoke(controller, null);
             WritePng(capturePng, camera, 1600, 1200, Path.Combine(outputDir, "tile-worley-emerald-2x.png"));
@@ -105,19 +181,18 @@ namespace Reromanlee.MarchingSquares.ContinuousIntegration
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
 
             Type controllerType = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.VoxelCanvas.VoxelCanvasController",
-                "Reromanlee.MarchingSquares.Samples.VoxelCanvas");
+                "reromanlee.MarchingSquares.Samples.VoxelCanvas.VoxelCanvasController",
+                "reromanlee.MarchingSquares.Samples.VoxelCanvas");
             Type overlayType = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.VoxelCanvas.VoxelCanvasChunkOverlay",
-                "Reromanlee.MarchingSquares.Samples.VoxelCanvas");
+                "reromanlee.MarchingSquares.Samples.VoxelCanvas.VoxelCanvasChunkOverlay",
+                "reromanlee.MarchingSquares.Samples.VoxelCanvas");
             Type exporterType = ResolveType(
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPngExporter",
-                "Reromanlee.MarchingSquares.Samples.WallpaperGenerator");
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator.WallpaperPngExporter",
+                "reromanlee.MarchingSquares.Samples.WallpaperGenerator");
 
             UnityEngine.Object controller = UnityEngine.Object.FindFirstObjectByType(controllerType);
             controllerType.GetMethod("EnsureInitialized").Invoke(controller, null);
 
-            // Paint a fresh expressive stroke across chunk boundaries so dirty-chunk flash highlights glow brightly.
             MethodInfo paintStroke = controllerType.GetMethod("PaintWorldStroke");
             paintStroke.Invoke(controller, new object[] { new Vector2(-1.4f, 0.8f), new Vector2(2.6f, 2.6f), false });
 

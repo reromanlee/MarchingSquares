@@ -1,17 +1,17 @@
 ### Usage guide
 
-`MarchingSquares` exposes two layers: pure `.NET` extraction types (`Reromanlee.MarchingSquares.*`) usable with or without Unity, and Unity runtime components (`Reromanlee.MarchingSquares.UnityMesh`, `Components`, `Platform`).
+`MarchingSquares` exposes two layers: pure `.NET` extraction types (`reromanlee.MarchingSquares.*`) usable with or without Unity, and Unity runtime components (`reromanlee.MarchingSquares.UnityMesh`, `Components`, `Platform`).
 
 ### Single-field mesh and contour extraction
 
 Reuse `MarchingSquaresMeshBuffer`, `MarchingSquaresContourBuffer`, and `MarchingSquaresMeshAdapter` across frames to keep steady-state managed heap allocations at `0 B`:
 
 ```csharp
-using Reromanlee.MarchingSquares.Contracts;
-using Reromanlee.MarchingSquares.Extraction;
-using Reromanlee.MarchingSquares.Fields;
-using Reromanlee.MarchingSquares.Platform;
-using Reromanlee.MarchingSquares.UnityMesh;
+using reromanlee.MarchingSquares.Contracts;
+using reromanlee.MarchingSquares.Extraction;
+using reromanlee.MarchingSquares.Fields;
+using reromanlee.MarchingSquares.Platform;
+using reromanlee.MarchingSquares.UnityMesh;
 using UnityEngine;
 
 public sealed class SimpleContourDemo : MonoBehaviour
@@ -65,7 +65,7 @@ extractor.ProcessDirtyChunks(field, MarchingSquaresOptions.Default, extractConto
 
 ### Multi-band LowPoly wallpaper generation
 
-Pass sorted `IsoBandDefinition` strata with `MeshShadingMode.FlatPerTriangle` to `MarchingSquaresMesher.ExtractLayeredBands`, coloring each triangle deterministically via `vertex.LayerIndex`, `vertex.NormalizedU`/`NormalizedV`, and `MarchingSquaresMeshAdapter.EvaluateFacetShadeSigned(vertex.TriangleFacetId)`.
+Pass sorted `IsoBandDefinition` strata with `MeshShadingMode.FlatPerTriangle` and optional `vertexJitter` (`0.0f..0.34f`, `jitterSeed`) to `MarchingSquaresMesher.ExtractLayeredBands`. In `FlatPerTriangle` mode each triangle emits its centroid UV onto all three vertices for crisp flat-shaded facets tinted by `vertex.LayerIndex` and `MarchingSquaresMeshAdapter.EvaluateFacetShadeSigned(vertex.TriangleFacetId)`.
 
 ### Importing the Unity samples
 
@@ -75,7 +75,7 @@ Pass sorted `IsoBandDefinition` strata with `MeshShadingMode.FlatPerTriangle` to
 
 ### Rebuilding the DotNet core plugin from source
 
-When modifying C# files under `DotNet/Source/MarchingSquares/`, rebuild in `Release` to sync `UnityPackage/Runtime/Plugins/Reromanlee.MarchingSquares.dll` and `.xml` with an updated LF-normalized SHA-256 `SourceFingerprint`:
+When modifying C# files under `DotNet/Source/MarchingSquares/`, rebuild in `Release` to sync `UnityPackage/Runtime/Plugins/reromanlee.MarchingSquares.dll` and `.xml` with an updated LF-normalized SHA-256 `SourceFingerprint`:
 
 ```bash
 dotnet build DotNet/MarchingSquares.sln --configuration Release
