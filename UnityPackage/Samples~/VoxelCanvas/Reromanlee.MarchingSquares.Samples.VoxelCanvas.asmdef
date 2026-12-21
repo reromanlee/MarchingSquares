@@ -1,0 +1,16 @@
+{
+    "name": "Reromanlee.MarchingSquares.Samples.VoxelCanvas",
+    "rootNamespace": "Reromanlee.MarchingSquares.Samples.VoxelCanvas",
+    "references": [
+        "Reromanlee.MarchingSquares.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
